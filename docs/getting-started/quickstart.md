@@ -97,7 +97,7 @@ with your own: the gate needs 20 before it will decide.
 
     [`examples/retrieval`](https://github.com/technobasant/evalproof/blob/main/examples/retrieval) runs the same gate on a retrieval change: recall@5
     does not move when the top hit drops to rank 5, while MRR and nDCG@5 do, and the gate fails
-    it. It was contributed by [@HarshRajSinghania](https://github.com/HarshRajSinghania), and CI
+    it. It was contributed by Harsh Raj Singhania, and CI
     checks its exit codes too.
 
 === "LLM (Ollama)"
