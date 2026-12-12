@@ -1,0 +1,13 @@
+# Scenario 2: a cheaper model. The baseline is the large model.
+# The rule: no more than 5 points worse, shown by the data and not assumed.
+name: release-model
+dataset: cases.jsonl
+system:
+  target: python:replay:large
+scorers:
+  - name: queue
+    type: exact_match
+gate:
+  metric: queue
+  max_drop: 0.02
+  max_loss: 0.05

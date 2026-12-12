@@ -1,0 +1,13 @@
+# Scenario 1: a prompt change that is meant to improve the answers.
+# The baseline is prompt_v1. The rule: at least 10 points better, and not by chance.
+name: release-prompt
+dataset: cases.jsonl
+system:
+  target: python:replay:prompt_v1
+scorers:
+  - name: queue
+    type: exact_match
+gate:
+  metric: queue
+  max_drop: 0.02
+  min_gain: 0.10

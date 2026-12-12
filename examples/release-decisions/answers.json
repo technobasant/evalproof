@@ -1,0 +1,2102 @@
+{
+ "t001": {
+  "prompt_v1": "technical",
+  "prompt_v2": "technical",
+  "prompt_v3": "technical",
+  "large": "billing",
+  "small": "billing"
+ },
+ "t002": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "shipping",
+  "prompt_v3": "account",
+  "large": "shipping",
+  "small": "shipping"
+ },
+ "t003": {
+  "prompt_v1": "billing",
+  "prompt_v2": "billing",
+  "prompt_v3": "billing",
+  "large": "billing",
+  "small": "billing"
+ },
+ "t004": {
+  "prompt_v1": "account",
+  "prompt_v2": "account",
+  "prompt_v3": "account",
+  "large": "shipping",
+  "small": "shipping"
+ },
+ "t005": {
+  "prompt_v1": "technical",
+  "prompt_v2": "technical",
+  "prompt_v3": "technical",
+  "large": "technical",
+  "small": "technical"
+ },
+ "t006": {
+  "prompt_v1": "billing",
+  "prompt_v2": "billing",
+  "prompt_v3": "billing",
+  "large": "other",
+  "small": "other"
+ },
+ "t007": {
+  "prompt_v1": "technical",
+  "prompt_v2": "technical",
+  "prompt_v3": "technical",
+  "large": "billing",
+  "small": "billing"
+ },
+ "t008": {
+  "prompt_v1": "billing",
+  "prompt_v2": "billing",
+  "prompt_v3": "billing",
+  "large": "billing",
+  "small": "billing"
+ },
+ "t009": {
+  "prompt_v1": "account",
+  "prompt_v2": "account",
+  "prompt_v3": "account",
+  "large": "account",
+  "small": "account"
+ },
+ "t010": {
+  "prompt_v1": "account",
+  "prompt_v2": "account",
+  "prompt_v3": "shipping",
+  "large": "account",
+  "small": "account"
+ },
+ "t011": {
+  "prompt_v1": "account",
+  "prompt_v2": "account",
+  "prompt_v3": "account",
+  "large": "account",
+  "small": "account"
+ },
+ "t012": {
+  "prompt_v1": "other",
+  "prompt_v2": "other",
+  "prompt_v3": "billing",
+  "large": "billing",
+  "small": "billing"
+ },
+ "t013": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "account",
+  "prompt_v3": "shipping",
+  "large": "shipping",
+  "small": "shipping"
+ },
+ "t014": {
+  "prompt_v1": "other",
+  "prompt_v2": "other",
+  "prompt_v3": "other",
+  "large": "other",
+  "small": "other"
+ },
+ "t015": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "shipping",
+  "prompt_v3": "shipping",
+  "large": "technical",
+  "small": "technical"
+ },
+ "t016": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "shipping",
+  "prompt_v3": "shipping",
+  "large": "shipping",
+  "small": "shipping"
+ },
+ "t017": {
+  "prompt_v1": "account",
+  "prompt_v2": "account",
+  "prompt_v3": "account",
+  "large": "account",
+  "small": "account"
+ },
+ "t018": {
+  "prompt_v1": "billing",
+  "prompt_v2": "billing",
+  "prompt_v3": "billing",
+  "large": "billing",
+  "small": "billing"
+ },
+ "t019": {
+  "prompt_v1": "technical",
+  "prompt_v2": "technical",
+  "prompt_v3": "technical",
+  "large": "technical",
+  "small": "technical"
+ },
+ "t020": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "shipping",
+  "prompt_v3": "shipping",
+  "large": "shipping",
+  "small": "shipping"
+ },
+ "t021": {
+  "prompt_v1": "account",
+  "prompt_v2": "account",
+  "prompt_v3": "account",
+  "large": "account",
+  "small": "account"
+ },
+ "t022": {
+  "prompt_v1": "billing",
+  "prompt_v2": "billing",
+  "prompt_v3": "billing",
+  "large": "billing",
+  "small": "billing"
+ },
+ "t023": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "shipping",
+  "prompt_v3": "shipping",
+  "large": "shipping",
+  "small": "shipping"
+ },
+ "t024": {
+  "prompt_v1": "account",
+  "prompt_v2": "account",
+  "prompt_v3": "account",
+  "large": "account",
+  "small": "account"
+ },
+ "t025": {
+  "prompt_v1": "account",
+  "prompt_v2": "account",
+  "prompt_v3": "account",
+  "large": "account",
+  "small": "account"
+ },
+ "t026": {
+  "prompt_v1": "account",
+  "prompt_v2": "account",
+  "prompt_v3": "account",
+  "large": "account",
+  "small": "account"
+ },
+ "t027": {
+  "prompt_v1": "account",
+  "prompt_v2": "account",
+  "prompt_v3": "account",
+  "large": "account",
+  "small": "account"
+ },
+ "t028": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "shipping",
+  "prompt_v3": "technical",
+  "large": "technical",
+  "small": "technical"
+ },
+ "t029": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "shipping",
+  "prompt_v3": "shipping",
+  "large": "shipping",
+  "small": "shipping"
+ },
+ "t030": {
+  "prompt_v1": "technical",
+  "prompt_v2": "technical",
+  "prompt_v3": "technical",
+  "large": "technical",
+  "small": "technical"
+ },
+ "t031": {
+  "prompt_v1": "technical",
+  "prompt_v2": "technical",
+  "prompt_v3": "technical",
+  "large": "technical",
+  "small": "technical"
+ },
+ "t032": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "other",
+  "prompt_v3": "shipping",
+  "large": "other",
+  "small": "shipping"
+ },
+ "t033": {
+  "prompt_v1": "other",
+  "prompt_v2": "account",
+  "prompt_v3": "account",
+  "large": "account",
+  "small": "account"
+ },
+ "t034": {
+  "prompt_v1": "account",
+  "prompt_v2": "technical",
+  "prompt_v3": "technical",
+  "large": "account",
+  "small": "technical"
+ },
+ "t035": {
+  "prompt_v1": "account",
+  "prompt_v2": "account",
+  "prompt_v3": "account",
+  "large": "account",
+  "small": "account"
+ },
+ "t036": {
+  "prompt_v1": "billing",
+  "prompt_v2": "billing",
+  "prompt_v3": "billing",
+  "large": "billing",
+  "small": "billing"
+ },
+ "t037": {
+  "prompt_v1": "technical",
+  "prompt_v2": "technical",
+  "prompt_v3": "account",
+  "large": "technical",
+  "small": "technical"
+ },
+ "t038": {
+  "prompt_v1": "technical",
+  "prompt_v2": "technical",
+  "prompt_v3": "other",
+  "large": "technical",
+  "small": "other"
+ },
+ "t039": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "account",
+  "prompt_v3": "shipping",
+  "large": "account",
+  "small": "account"
+ },
+ "t040": {
+  "prompt_v1": "account",
+  "prompt_v2": "account",
+  "prompt_v3": "account",
+  "large": "billing",
+  "small": "billing"
+ },
+ "t041": {
+  "prompt_v1": "other",
+  "prompt_v2": "other",
+  "prompt_v3": "account",
+  "large": "other",
+  "small": "account"
+ },
+ "t042": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "shipping",
+  "prompt_v3": "shipping",
+  "large": "shipping",
+  "small": "shipping"
+ },
+ "t043": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "shipping",
+  "prompt_v3": "shipping",
+  "large": "shipping",
+  "small": "shipping"
+ },
+ "t044": {
+  "prompt_v1": "account",
+  "prompt_v2": "account",
+  "prompt_v3": "account",
+  "large": "account",
+  "small": "account"
+ },
+ "t045": {
+  "prompt_v1": "account",
+  "prompt_v2": "account",
+  "prompt_v3": "account",
+  "large": "account",
+  "small": "account"
+ },
+ "t046": {
+  "prompt_v1": "technical",
+  "prompt_v2": "technical",
+  "prompt_v3": "technical",
+  "large": "technical",
+  "small": "technical"
+ },
+ "t047": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "shipping",
+  "prompt_v3": "shipping",
+  "large": "billing",
+  "small": "billing"
+ },
+ "t048": {
+  "prompt_v1": "account",
+  "prompt_v2": "other",
+  "prompt_v3": "other",
+  "large": "other",
+  "small": "other"
+ },
+ "t049": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "shipping",
+  "prompt_v3": "shipping",
+  "large": "shipping",
+  "small": "shipping"
+ },
+ "t050": {
+  "prompt_v1": "account",
+  "prompt_v2": "billing",
+  "prompt_v3": "account",
+  "large": "billing",
+  "small": "billing"
+ },
+ "t051": {
+  "prompt_v1": "account",
+  "prompt_v2": "account",
+  "prompt_v3": "account",
+  "large": "billing",
+  "small": "account"
+ },
+ "t052": {
+  "prompt_v1": "technical",
+  "prompt_v2": "technical",
+  "prompt_v3": "technical",
+  "large": "shipping",
+  "small": "shipping"
+ },
+ "t053": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "shipping",
+  "prompt_v3": "shipping",
+  "large": "other",
+  "small": "other"
+ },
+ "t054": {
+  "prompt_v1": "technical",
+  "prompt_v2": "technical",
+  "prompt_v3": "technical",
+  "large": "technical",
+  "small": "technical"
+ },
+ "t055": {
+  "prompt_v1": "billing",
+  "prompt_v2": "billing",
+  "prompt_v3": "billing",
+  "large": "billing",
+  "small": "billing"
+ },
+ "t056": {
+  "prompt_v1": "technical",
+  "prompt_v2": "technical",
+  "prompt_v3": "technical",
+  "large": "technical",
+  "small": "other"
+ },
+ "t057": {
+  "prompt_v1": "account",
+  "prompt_v2": "account",
+  "prompt_v3": "account",
+  "large": "account",
+  "small": "account"
+ },
+ "t058": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "shipping",
+  "prompt_v3": "shipping",
+  "large": "shipping",
+  "small": "shipping"
+ },
+ "t059": {
+  "prompt_v1": "account",
+  "prompt_v2": "account",
+  "prompt_v3": "account",
+  "large": "account",
+  "small": "account"
+ },
+ "t060": {
+  "prompt_v1": "billing",
+  "prompt_v2": "billing",
+  "prompt_v3": "billing",
+  "large": "billing",
+  "small": "billing"
+ },
+ "t061": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "other",
+  "prompt_v3": "other",
+  "large": "other",
+  "small": "other"
+ },
+ "t062": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "shipping",
+  "prompt_v3": "shipping",
+  "large": "shipping",
+  "small": "shipping"
+ },
+ "t063": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "shipping",
+  "prompt_v3": "shipping",
+  "large": "shipping",
+  "small": "shipping"
+ },
+ "t064": {
+  "prompt_v1": "billing",
+  "prompt_v2": "billing",
+  "prompt_v3": "billing",
+  "large": "billing",
+  "small": "billing"
+ },
+ "t065": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "shipping",
+  "prompt_v3": "shipping",
+  "large": "shipping",
+  "small": "shipping"
+ },
+ "t066": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "billing",
+  "prompt_v3": "billing",
+  "large": "shipping",
+  "small": "billing"
+ },
+ "t067": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "shipping",
+  "prompt_v3": "shipping",
+  "large": "account",
+  "small": "account"
+ },
+ "t068": {
+  "prompt_v1": "other",
+  "prompt_v2": "other",
+  "prompt_v3": "other",
+  "large": "other",
+  "small": "other"
+ },
+ "t069": {
+  "prompt_v1": "account",
+  "prompt_v2": "other",
+  "prompt_v3": "other",
+  "large": "account",
+  "small": "account"
+ },
+ "t070": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "shipping",
+  "prompt_v3": "shipping",
+  "large": "shipping",
+  "small": "shipping"
+ },
+ "t071": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "shipping",
+  "prompt_v3": "shipping",
+  "large": "shipping",
+  "small": "shipping"
+ },
+ "t072": {
+  "prompt_v1": "technical",
+  "prompt_v2": "technical",
+  "prompt_v3": "technical",
+  "large": "technical",
+  "small": "technical"
+ },
+ "t073": {
+  "prompt_v1": "other",
+  "prompt_v2": "other",
+  "prompt_v3": "other",
+  "large": "shipping",
+  "small": "shipping"
+ },
+ "t074": {
+  "prompt_v1": "other",
+  "prompt_v2": "other",
+  "prompt_v3": "other",
+  "large": "other",
+  "small": "other"
+ },
+ "t075": {
+  "prompt_v1": "other",
+  "prompt_v2": "technical",
+  "prompt_v3": "other",
+  "large": "technical",
+  "small": "technical"
+ },
+ "t076": {
+  "prompt_v1": "account",
+  "prompt_v2": "account",
+  "prompt_v3": "other",
+  "large": "account",
+  "small": "account"
+ },
+ "t077": {
+  "prompt_v1": "billing",
+  "prompt_v2": "billing",
+  "prompt_v3": "account",
+  "large": "account",
+  "small": "account"
+ },
+ "t078": {
+  "prompt_v1": "other",
+  "prompt_v2": "other",
+  "prompt_v3": "other",
+  "large": "other",
+  "small": "account"
+ },
+ "t079": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "shipping",
+  "prompt_v3": "shipping",
+  "large": "shipping",
+  "small": "shipping"
+ },
+ "t080": {
+  "prompt_v1": "other",
+  "prompt_v2": "other",
+  "prompt_v3": "other",
+  "large": "billing",
+  "small": "billing"
+ },
+ "t081": {
+  "prompt_v1": "other",
+  "prompt_v2": "other",
+  "prompt_v3": "other",
+  "large": "other",
+  "small": "other"
+ },
+ "t082": {
+  "prompt_v1": "technical",
+  "prompt_v2": "billing",
+  "prompt_v3": "billing",
+  "large": "technical",
+  "small": "technical"
+ },
+ "t083": {
+  "prompt_v1": "other",
+  "prompt_v2": "other",
+  "prompt_v3": "other",
+  "large": "other",
+  "small": "other"
+ },
+ "t084": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "shipping",
+  "prompt_v3": "shipping",
+  "large": "shipping",
+  "small": "shipping"
+ },
+ "t085": {
+  "prompt_v1": "other",
+  "prompt_v2": "other",
+  "prompt_v3": "other",
+  "large": "technical",
+  "small": "technical"
+ },
+ "t086": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "shipping",
+  "prompt_v3": "shipping",
+  "large": "shipping",
+  "small": "shipping"
+ },
+ "t087": {
+  "prompt_v1": "other",
+  "prompt_v2": "other",
+  "prompt_v3": "other",
+  "large": "billing",
+  "small": "billing"
+ },
+ "t088": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "billing",
+  "prompt_v3": "shipping",
+  "large": "billing",
+  "small": "billing"
+ },
+ "t089": {
+  "prompt_v1": "other",
+  "prompt_v2": "other",
+  "prompt_v3": "billing",
+  "large": "billing",
+  "small": "billing"
+ },
+ "t090": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "shipping",
+  "prompt_v3": "other",
+  "large": "shipping",
+  "small": "other"
+ },
+ "t091": {
+  "prompt_v1": "other",
+  "prompt_v2": "other",
+  "prompt_v3": "other",
+  "large": "other",
+  "small": "other"
+ },
+ "t092": {
+  "prompt_v1": "billing",
+  "prompt_v2": "billing",
+  "prompt_v3": "billing",
+  "large": "billing",
+  "small": "billing"
+ },
+ "t093": {
+  "prompt_v1": "technical",
+  "prompt_v2": "technical",
+  "prompt_v3": "technical",
+  "large": "technical",
+  "small": "technical"
+ },
+ "t094": {
+  "prompt_v1": "billing",
+  "prompt_v2": "billing",
+  "prompt_v3": "billing",
+  "large": "billing",
+  "small": "billing"
+ },
+ "t095": {
+  "prompt_v1": "other",
+  "prompt_v2": "other",
+  "prompt_v3": "other",
+  "large": "other",
+  "small": "other"
+ },
+ "t096": {
+  "prompt_v1": "account",
+  "prompt_v2": "account",
+  "prompt_v3": "account",
+  "large": "account",
+  "small": "account"
+ },
+ "t097": {
+  "prompt_v1": "other",
+  "prompt_v2": "other",
+  "prompt_v3": "other",
+  "large": "other",
+  "small": "other"
+ },
+ "t098": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "shipping",
+  "prompt_v3": "shipping",
+  "large": "shipping",
+  "small": "shipping"
+ },
+ "t099": {
+  "prompt_v1": "technical",
+  "prompt_v2": "technical",
+  "prompt_v3": "technical",
+  "large": "technical",
+  "small": "billing"
+ },
+ "t100": {
+  "prompt_v1": "billing",
+  "prompt_v2": "billing",
+  "prompt_v3": "billing",
+  "large": "account",
+  "small": "account"
+ },
+ "t101": {
+  "prompt_v1": "technical",
+  "prompt_v2": "technical",
+  "prompt_v3": "technical",
+  "large": "technical",
+  "small": "technical"
+ },
+ "t102": {
+  "prompt_v1": "account",
+  "prompt_v2": "account",
+  "prompt_v3": "account",
+  "large": "account",
+  "small": "other"
+ },
+ "t103": {
+  "prompt_v1": "billing",
+  "prompt_v2": "billing",
+  "prompt_v3": "billing",
+  "large": "billing",
+  "small": "billing"
+ },
+ "t104": {
+  "prompt_v1": "account",
+  "prompt_v2": "account",
+  "prompt_v3": "account",
+  "large": "technical",
+  "small": "technical"
+ },
+ "t105": {
+  "prompt_v1": "billing",
+  "prompt_v2": "billing",
+  "prompt_v3": "billing",
+  "large": "billing",
+  "small": "billing"
+ },
+ "t106": {
+  "prompt_v1": "technical",
+  "prompt_v2": "technical",
+  "prompt_v3": "technical",
+  "large": "technical",
+  "small": "technical"
+ },
+ "t107": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "shipping",
+  "prompt_v3": "shipping",
+  "large": "other",
+  "small": "other"
+ },
+ "t108": {
+  "prompt_v1": "other",
+  "prompt_v2": "shipping",
+  "prompt_v3": "other",
+  "large": "shipping",
+  "small": "shipping"
+ },
+ "t109": {
+  "prompt_v1": "billing",
+  "prompt_v2": "other",
+  "prompt_v3": "billing",
+  "large": "other",
+  "small": "other"
+ },
+ "t110": {
+  "prompt_v1": "account",
+  "prompt_v2": "account",
+  "prompt_v3": "account",
+  "large": "account",
+  "small": "account"
+ },
+ "t111": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "shipping",
+  "prompt_v3": "shipping",
+  "large": "account",
+  "small": "shipping"
+ },
+ "t112": {
+  "prompt_v1": "other",
+  "prompt_v2": "other",
+  "prompt_v3": "other",
+  "large": "other",
+  "small": "other"
+ },
+ "t113": {
+  "prompt_v1": "technical",
+  "prompt_v2": "technical",
+  "prompt_v3": "technical",
+  "large": "technical",
+  "small": "technical"
+ },
+ "t114": {
+  "prompt_v1": "billing",
+  "prompt_v2": "billing",
+  "prompt_v3": "billing",
+  "large": "billing",
+  "small": "billing"
+ },
+ "t115": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "billing",
+  "prompt_v3": "shipping",
+  "large": "billing",
+  "small": "billing"
+ },
+ "t116": {
+  "prompt_v1": "account",
+  "prompt_v2": "account",
+  "prompt_v3": "account",
+  "large": "account",
+  "small": "account"
+ },
+ "t117": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "technical",
+  "prompt_v3": "shipping",
+  "large": "shipping",
+  "small": "shipping"
+ },
+ "t118": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "other",
+  "prompt_v3": "shipping",
+  "large": "shipping",
+  "small": "shipping"
+ },
+ "t119": {
+  "prompt_v1": "other",
+  "prompt_v2": "other",
+  "prompt_v3": "other",
+  "large": "other",
+  "small": "other"
+ },
+ "t120": {
+  "prompt_v1": "technical",
+  "prompt_v2": "technical",
+  "prompt_v3": "technical",
+  "large": "technical",
+  "small": "technical"
+ },
+ "t121": {
+  "prompt_v1": "other",
+  "prompt_v2": "other",
+  "prompt_v3": "other",
+  "large": "other",
+  "small": "other"
+ },
+ "t122": {
+  "prompt_v1": "account",
+  "prompt_v2": "account",
+  "prompt_v3": "account",
+  "large": "account",
+  "small": "account"
+ },
+ "t123": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "shipping",
+  "prompt_v3": "shipping",
+  "large": "shipping",
+  "small": "shipping"
+ },
+ "t124": {
+  "prompt_v1": "technical",
+  "prompt_v2": "technical",
+  "prompt_v3": "technical",
+  "large": "technical",
+  "small": "technical"
+ },
+ "t125": {
+  "prompt_v1": "billing",
+  "prompt_v2": "billing",
+  "prompt_v3": "billing",
+  "large": "billing",
+  "small": "billing"
+ },
+ "t126": {
+  "prompt_v1": "account",
+  "prompt_v2": "account",
+  "prompt_v3": "account",
+  "large": "technical",
+  "small": "technical"
+ },
+ "t127": {
+  "prompt_v1": "billing",
+  "prompt_v2": "shipping",
+  "prompt_v3": "billing",
+  "large": "billing",
+  "small": "billing"
+ },
+ "t128": {
+  "prompt_v1": "account",
+  "prompt_v2": "account",
+  "prompt_v3": "account",
+  "large": "shipping",
+  "small": "account"
+ },
+ "t129": {
+  "prompt_v1": "other",
+  "prompt_v2": "other",
+  "prompt_v3": "other",
+  "large": "account",
+  "small": "account"
+ },
+ "t130": {
+  "prompt_v1": "account",
+  "prompt_v2": "account",
+  "prompt_v3": "account",
+  "large": "billing",
+  "small": "billing"
+ },
+ "t131": {
+  "prompt_v1": "billing",
+  "prompt_v2": "billing",
+  "prompt_v3": "billing",
+  "large": "billing",
+  "small": "billing"
+ },
+ "t132": {
+  "prompt_v1": "account",
+  "prompt_v2": "account",
+  "prompt_v3": "account",
+  "large": "account",
+  "small": "account"
+ },
+ "t133": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "shipping",
+  "prompt_v3": "shipping",
+  "large": "shipping",
+  "small": "shipping"
+ },
+ "t134": {
+  "prompt_v1": "account",
+  "prompt_v2": "account",
+  "prompt_v3": "account",
+  "large": "account",
+  "small": "account"
+ },
+ "t135": {
+  "prompt_v1": "technical",
+  "prompt_v2": "technical",
+  "prompt_v3": "technical",
+  "large": "technical",
+  "small": "account"
+ },
+ "t136": {
+  "prompt_v1": "account",
+  "prompt_v2": "account",
+  "prompt_v3": "account",
+  "large": "account",
+  "small": "account"
+ },
+ "t137": {
+  "prompt_v1": "billing",
+  "prompt_v2": "billing",
+  "prompt_v3": "billing",
+  "large": "billing",
+  "small": "billing"
+ },
+ "t138": {
+  "prompt_v1": "technical",
+  "prompt_v2": "shipping",
+  "prompt_v3": "shipping",
+  "large": "shipping",
+  "small": "shipping"
+ },
+ "t139": {
+  "prompt_v1": "technical",
+  "prompt_v2": "technical",
+  "prompt_v3": "technical",
+  "large": "technical",
+  "small": "technical"
+ },
+ "t140": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "shipping",
+  "prompt_v3": "shipping",
+  "large": "shipping",
+  "small": "billing"
+ },
+ "t141": {
+  "prompt_v1": "account",
+  "prompt_v2": "account",
+  "prompt_v3": "account",
+  "large": "technical",
+  "small": "technical"
+ },
+ "t142": {
+  "prompt_v1": "other",
+  "prompt_v2": "technical",
+  "prompt_v3": "technical",
+  "large": "technical",
+  "small": "technical"
+ },
+ "t143": {
+  "prompt_v1": "other",
+  "prompt_v2": "other",
+  "prompt_v3": "other",
+  "large": "shipping",
+  "small": "shipping"
+ },
+ "t144": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "shipping",
+  "prompt_v3": "shipping",
+  "large": "shipping",
+  "small": "shipping"
+ },
+ "t145": {
+  "prompt_v1": "account",
+  "prompt_v2": "account",
+  "prompt_v3": "account",
+  "large": "account",
+  "small": "account"
+ },
+ "t146": {
+  "prompt_v1": "billing",
+  "prompt_v2": "billing",
+  "prompt_v3": "shipping",
+  "large": "shipping",
+  "small": "shipping"
+ },
+ "t147": {
+  "prompt_v1": "account",
+  "prompt_v2": "account",
+  "prompt_v3": "account",
+  "large": "technical",
+  "small": "technical"
+ },
+ "t148": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "shipping",
+  "prompt_v3": "shipping",
+  "large": "shipping",
+  "small": "shipping"
+ },
+ "t149": {
+  "prompt_v1": "billing",
+  "prompt_v2": "billing",
+  "prompt_v3": "billing",
+  "large": "billing",
+  "small": "billing"
+ },
+ "t150": {
+  "prompt_v1": "technical",
+  "prompt_v2": "technical",
+  "prompt_v3": "technical",
+  "large": "technical",
+  "small": "technical"
+ },
+ "t151": {
+  "prompt_v1": "other",
+  "prompt_v2": "other",
+  "prompt_v3": "other",
+  "large": "other",
+  "small": "other"
+ },
+ "t152": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "shipping",
+  "prompt_v3": "other",
+  "large": "other",
+  "small": "other"
+ },
+ "t153": {
+  "prompt_v1": "account",
+  "prompt_v2": "account",
+  "prompt_v3": "account",
+  "large": "account",
+  "small": "account"
+ },
+ "t154": {
+  "prompt_v1": "other",
+  "prompt_v2": "other",
+  "prompt_v3": "other",
+  "large": "other",
+  "small": "other"
+ },
+ "t155": {
+  "prompt_v1": "billing",
+  "prompt_v2": "billing",
+  "prompt_v3": "billing",
+  "large": "billing",
+  "small": "billing"
+ },
+ "t156": {
+  "prompt_v1": "account",
+  "prompt_v2": "shipping",
+  "prompt_v3": "shipping",
+  "large": "account",
+  "small": "account"
+ },
+ "t157": {
+  "prompt_v1": "billing",
+  "prompt_v2": "billing",
+  "prompt_v3": "billing",
+  "large": "billing",
+  "small": "billing"
+ },
+ "t158": {
+  "prompt_v1": "account",
+  "prompt_v2": "account",
+  "prompt_v3": "account",
+  "large": "account",
+  "small": "account"
+ },
+ "t159": {
+  "prompt_v1": "other",
+  "prompt_v2": "other",
+  "prompt_v3": "other",
+  "large": "other",
+  "small": "other"
+ },
+ "t160": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "shipping",
+  "prompt_v3": "technical",
+  "large": "shipping",
+  "small": "shipping"
+ },
+ "t161": {
+  "prompt_v1": "technical",
+  "prompt_v2": "shipping",
+  "prompt_v3": "technical",
+  "large": "technical",
+  "small": "technical"
+ },
+ "t162": {
+  "prompt_v1": "account",
+  "prompt_v2": "other",
+  "prompt_v3": "other",
+  "large": "other",
+  "small": "other"
+ },
+ "t163": {
+  "prompt_v1": "billing",
+  "prompt_v2": "billing",
+  "prompt_v3": "billing",
+  "large": "billing",
+  "small": "billing"
+ },
+ "t164": {
+  "prompt_v1": "account",
+  "prompt_v2": "account",
+  "prompt_v3": "account",
+  "large": "billing",
+  "small": "billing"
+ },
+ "t165": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "billing",
+  "prompt_v3": "billing",
+  "large": "shipping",
+  "small": "shipping"
+ },
+ "t166": {
+  "prompt_v1": "technical",
+  "prompt_v2": "technical",
+  "prompt_v3": "technical",
+  "large": "technical",
+  "small": "technical"
+ },
+ "t167": {
+  "prompt_v1": "billing",
+  "prompt_v2": "billing",
+  "prompt_v3": "billing",
+  "large": "billing",
+  "small": "billing"
+ },
+ "t168": {
+  "prompt_v1": "account",
+  "prompt_v2": "other",
+  "prompt_v3": "other",
+  "large": "other",
+  "small": "other"
+ },
+ "t169": {
+  "prompt_v1": "account",
+  "prompt_v2": "account",
+  "prompt_v3": "account",
+  "large": "account",
+  "small": "account"
+ },
+ "t170": {
+  "prompt_v1": "other",
+  "prompt_v2": "other",
+  "prompt_v3": "other",
+  "large": "other",
+  "small": "other"
+ },
+ "t171": {
+  "prompt_v1": "technical",
+  "prompt_v2": "technical",
+  "prompt_v3": "technical",
+  "large": "technical",
+  "small": "technical"
+ },
+ "t172": {
+  "prompt_v1": "account",
+  "prompt_v2": "account",
+  "prompt_v3": "account",
+  "large": "account",
+  "small": "account"
+ },
+ "t173": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "shipping",
+  "prompt_v3": "technical",
+  "large": "shipping",
+  "small": "shipping"
+ },
+ "t174": {
+  "prompt_v1": "technical",
+  "prompt_v2": "technical",
+  "prompt_v3": "technical",
+  "large": "technical",
+  "small": "technical"
+ },
+ "t175": {
+  "prompt_v1": "other",
+  "prompt_v2": "other",
+  "prompt_v3": "other",
+  "large": "technical",
+  "small": "technical"
+ },
+ "t176": {
+  "prompt_v1": "billing",
+  "prompt_v2": "billing",
+  "prompt_v3": "billing",
+  "large": "billing",
+  "small": "billing"
+ },
+ "t177": {
+  "prompt_v1": "billing",
+  "prompt_v2": "account",
+  "prompt_v3": "account",
+  "large": "account",
+  "small": "account"
+ },
+ "t178": {
+  "prompt_v1": "account",
+  "prompt_v2": "account",
+  "prompt_v3": "account",
+  "large": "account",
+  "small": "account"
+ },
+ "t179": {
+  "prompt_v1": "technical",
+  "prompt_v2": "technical",
+  "prompt_v3": "technical",
+  "large": "technical",
+  "small": "technical"
+ },
+ "t180": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "other",
+  "prompt_v3": "shipping",
+  "large": "other",
+  "small": "other"
+ },
+ "t181": {
+  "prompt_v1": "billing",
+  "prompt_v2": "billing",
+  "prompt_v3": "billing",
+  "large": "account",
+  "small": "account"
+ },
+ "t182": {
+  "prompt_v1": "account",
+  "prompt_v2": "account",
+  "prompt_v3": "account",
+  "large": "account",
+  "small": "account"
+ },
+ "t183": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "shipping",
+  "prompt_v3": "shipping",
+  "large": "technical",
+  "small": "technical"
+ },
+ "t184": {
+  "prompt_v1": "billing",
+  "prompt_v2": "billing",
+  "prompt_v3": "billing",
+  "large": "billing",
+  "small": "billing"
+ },
+ "t185": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "shipping",
+  "prompt_v3": "other",
+  "large": "shipping",
+  "small": "shipping"
+ },
+ "t186": {
+  "prompt_v1": "account",
+  "prompt_v2": "account",
+  "prompt_v3": "account",
+  "large": "account",
+  "small": "account"
+ },
+ "t187": {
+  "prompt_v1": "account",
+  "prompt_v2": "account",
+  "prompt_v3": "account",
+  "large": "account",
+  "small": "billing"
+ },
+ "t188": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "shipping",
+  "prompt_v3": "other",
+  "large": "shipping",
+  "small": "shipping"
+ },
+ "t189": {
+  "prompt_v1": "other",
+  "prompt_v2": "other",
+  "prompt_v3": "other",
+  "large": "account",
+  "small": "account"
+ },
+ "t190": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "technical",
+  "prompt_v3": "shipping",
+  "large": "shipping",
+  "small": "technical"
+ },
+ "t191": {
+  "prompt_v1": "billing",
+  "prompt_v2": "billing",
+  "prompt_v3": "billing",
+  "large": "billing",
+  "small": "billing"
+ },
+ "t192": {
+  "prompt_v1": "billing",
+  "prompt_v2": "billing",
+  "prompt_v3": "account",
+  "large": "billing",
+  "small": "billing"
+ },
+ "t193": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "shipping",
+  "prompt_v3": "shipping",
+  "large": "shipping",
+  "small": "shipping"
+ },
+ "t194": {
+  "prompt_v1": "billing",
+  "prompt_v2": "billing",
+  "prompt_v3": "billing",
+  "large": "billing",
+  "small": "billing"
+ },
+ "t195": {
+  "prompt_v1": "other",
+  "prompt_v2": "account",
+  "prompt_v3": "other",
+  "large": "other",
+  "small": "other"
+ },
+ "t196": {
+  "prompt_v1": "billing",
+  "prompt_v2": "billing",
+  "prompt_v3": "billing",
+  "large": "account",
+  "small": "billing"
+ },
+ "t197": {
+  "prompt_v1": "technical",
+  "prompt_v2": "technical",
+  "prompt_v3": "technical",
+  "large": "technical",
+  "small": "technical"
+ },
+ "t198": {
+  "prompt_v1": "other",
+  "prompt_v2": "other",
+  "prompt_v3": "other",
+  "large": "shipping",
+  "small": "shipping"
+ },
+ "t199": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "shipping",
+  "prompt_v3": "shipping",
+  "large": "billing",
+  "small": "billing"
+ },
+ "t200": {
+  "prompt_v1": "other",
+  "prompt_v2": "other",
+  "prompt_v3": "account",
+  "large": "other",
+  "small": "other"
+ },
+ "t201": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "billing",
+  "prompt_v3": "billing",
+  "large": "billing",
+  "small": "billing"
+ },
+ "t202": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "shipping",
+  "prompt_v3": "shipping",
+  "large": "shipping",
+  "small": "shipping"
+ },
+ "t203": {
+  "prompt_v1": "account",
+  "prompt_v2": "account",
+  "prompt_v3": "account",
+  "large": "other",
+  "small": "other"
+ },
+ "t204": {
+  "prompt_v1": "technical",
+  "prompt_v2": "technical",
+  "prompt_v3": "technical",
+  "large": "technical",
+  "small": "technical"
+ },
+ "t205": {
+  "prompt_v1": "billing",
+  "prompt_v2": "technical",
+  "prompt_v3": "billing",
+  "large": "technical",
+  "small": "technical"
+ },
+ "t206": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "shipping",
+  "prompt_v3": "shipping",
+  "large": "shipping",
+  "small": "shipping"
+ },
+ "t207": {
+  "prompt_v1": "billing",
+  "prompt_v2": "billing",
+  "prompt_v3": "billing",
+  "large": "other",
+  "small": "billing"
+ },
+ "t208": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "shipping",
+  "prompt_v3": "shipping",
+  "large": "shipping",
+  "small": "shipping"
+ },
+ "t209": {
+  "prompt_v1": "billing",
+  "prompt_v2": "billing",
+  "prompt_v3": "billing",
+  "large": "billing",
+  "small": "billing"
+ },
+ "t210": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "shipping",
+  "prompt_v3": "shipping",
+  "large": "shipping",
+  "small": "shipping"
+ },
+ "t211": {
+  "prompt_v1": "technical",
+  "prompt_v2": "technical",
+  "prompt_v3": "technical",
+  "large": "technical",
+  "small": "technical"
+ },
+ "t212": {
+  "prompt_v1": "technical",
+  "prompt_v2": "technical",
+  "prompt_v3": "technical",
+  "large": "technical",
+  "small": "technical"
+ },
+ "t213": {
+  "prompt_v1": "billing",
+  "prompt_v2": "account",
+  "prompt_v3": "account",
+  "large": "account",
+  "small": "account"
+ },
+ "t214": {
+  "prompt_v1": "technical",
+  "prompt_v2": "technical",
+  "prompt_v3": "technical",
+  "large": "billing",
+  "small": "billing"
+ },
+ "t215": {
+  "prompt_v1": "other",
+  "prompt_v2": "other",
+  "prompt_v3": "shipping",
+  "large": "other",
+  "small": "other"
+ },
+ "t216": {
+  "prompt_v1": "technical",
+  "prompt_v2": "technical",
+  "prompt_v3": "technical",
+  "large": "technical",
+  "small": "technical"
+ },
+ "t217": {
+  "prompt_v1": "other",
+  "prompt_v2": "other",
+  "prompt_v3": "other",
+  "large": "other",
+  "small": "other"
+ },
+ "t218": {
+  "prompt_v1": "other",
+  "prompt_v2": "billing",
+  "prompt_v3": "other",
+  "large": "other",
+  "small": "other"
+ },
+ "t219": {
+  "prompt_v1": "billing",
+  "prompt_v2": "billing",
+  "prompt_v3": "technical",
+  "large": "technical",
+  "small": "technical"
+ },
+ "t220": {
+  "prompt_v1": "other",
+  "prompt_v2": "other",
+  "prompt_v3": "other",
+  "large": "other",
+  "small": "other"
+ },
+ "t221": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "shipping",
+  "prompt_v3": "shipping",
+  "large": "shipping",
+  "small": "shipping"
+ },
+ "t222": {
+  "prompt_v1": "account",
+  "prompt_v2": "technical",
+  "prompt_v3": "technical",
+  "large": "technical",
+  "small": "account"
+ },
+ "t223": {
+  "prompt_v1": "technical",
+  "prompt_v2": "shipping",
+  "prompt_v3": "shipping",
+  "large": "shipping",
+  "small": "shipping"
+ },
+ "t224": {
+  "prompt_v1": "technical",
+  "prompt_v2": "technical",
+  "prompt_v3": "technical",
+  "large": "technical",
+  "small": "technical"
+ },
+ "t225": {
+  "prompt_v1": "technical",
+  "prompt_v2": "technical",
+  "prompt_v3": "technical",
+  "large": "technical",
+  "small": "technical"
+ },
+ "t226": {
+  "prompt_v1": "billing",
+  "prompt_v2": "billing",
+  "prompt_v3": "billing",
+  "large": "billing",
+  "small": "billing"
+ },
+ "t227": {
+  "prompt_v1": "billing",
+  "prompt_v2": "billing",
+  "prompt_v3": "billing",
+  "large": "billing",
+  "small": "billing"
+ },
+ "t228": {
+  "prompt_v1": "technical",
+  "prompt_v2": "technical",
+  "prompt_v3": "technical",
+  "large": "technical",
+  "small": "technical"
+ },
+ "t229": {
+  "prompt_v1": "other",
+  "prompt_v2": "other",
+  "prompt_v3": "account",
+  "large": "account",
+  "small": "account"
+ },
+ "t230": {
+  "prompt_v1": "account",
+  "prompt_v2": "account",
+  "prompt_v3": "account",
+  "large": "account",
+  "small": "account"
+ },
+ "t231": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "shipping",
+  "prompt_v3": "shipping",
+  "large": "billing",
+  "small": "billing"
+ },
+ "t232": {
+  "prompt_v1": "account",
+  "prompt_v2": "other",
+  "prompt_v3": "account",
+  "large": "other",
+  "small": "other"
+ },
+ "t233": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "shipping",
+  "prompt_v3": "shipping",
+  "large": "other",
+  "small": "other"
+ },
+ "t234": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "shipping",
+  "prompt_v3": "shipping",
+  "large": "shipping",
+  "small": "shipping"
+ },
+ "t235": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "shipping",
+  "prompt_v3": "other",
+  "large": "shipping",
+  "small": "shipping"
+ },
+ "t236": {
+  "prompt_v1": "other",
+  "prompt_v2": "billing",
+  "prompt_v3": "other",
+  "large": "billing",
+  "small": "billing"
+ },
+ "t237": {
+  "prompt_v1": "technical",
+  "prompt_v2": "technical",
+  "prompt_v3": "technical",
+  "large": "technical",
+  "small": "technical"
+ },
+ "t238": {
+  "prompt_v1": "other",
+  "prompt_v2": "other",
+  "prompt_v3": "other",
+  "large": "other",
+  "small": "other"
+ },
+ "t239": {
+  "prompt_v1": "other",
+  "prompt_v2": "other",
+  "prompt_v3": "account",
+  "large": "other",
+  "small": "other"
+ },
+ "t240": {
+  "prompt_v1": "other",
+  "prompt_v2": "technical",
+  "prompt_v3": "other",
+  "large": "technical",
+  "small": "technical"
+ },
+ "t241": {
+  "prompt_v1": "account",
+  "prompt_v2": "account",
+  "prompt_v3": "account",
+  "large": "account",
+  "small": "account"
+ },
+ "t242": {
+  "prompt_v1": "other",
+  "prompt_v2": "other",
+  "prompt_v3": "other",
+  "large": "other",
+  "small": "other"
+ },
+ "t243": {
+  "prompt_v1": "other",
+  "prompt_v2": "other",
+  "prompt_v3": "other",
+  "large": "other",
+  "small": "other"
+ },
+ "t244": {
+  "prompt_v1": "other",
+  "prompt_v2": "other",
+  "prompt_v3": "other",
+  "large": "other",
+  "small": "other"
+ },
+ "t245": {
+  "prompt_v1": "billing",
+  "prompt_v2": "technical",
+  "prompt_v3": "billing",
+  "large": "technical",
+  "small": "technical"
+ },
+ "t246": {
+  "prompt_v1": "technical",
+  "prompt_v2": "account",
+  "prompt_v3": "account",
+  "large": "account",
+  "small": "account"
+ },
+ "t247": {
+  "prompt_v1": "billing",
+  "prompt_v2": "billing",
+  "prompt_v3": "billing",
+  "large": "billing",
+  "small": "billing"
+ },
+ "t248": {
+  "prompt_v1": "account",
+  "prompt_v2": "account",
+  "prompt_v3": "account",
+  "large": "account",
+  "small": "account"
+ },
+ "t249": {
+  "prompt_v1": "account",
+  "prompt_v2": "account",
+  "prompt_v3": "account",
+  "large": "account",
+  "small": "account"
+ },
+ "t250": {
+  "prompt_v1": "other",
+  "prompt_v2": "other",
+  "prompt_v3": "other",
+  "large": "other",
+  "small": "other"
+ },
+ "t251": {
+  "prompt_v1": "account",
+  "prompt_v2": "account",
+  "prompt_v3": "other",
+  "large": "account",
+  "small": "account"
+ },
+ "t252": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "shipping",
+  "prompt_v3": "shipping",
+  "large": "shipping",
+  "small": "shipping"
+ },
+ "t253": {
+  "prompt_v1": "technical",
+  "prompt_v2": "shipping",
+  "prompt_v3": "technical",
+  "large": "shipping",
+  "small": "shipping"
+ },
+ "t254": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "shipping",
+  "prompt_v3": "shipping",
+  "large": "shipping",
+  "small": "shipping"
+ },
+ "t255": {
+  "prompt_v1": "account",
+  "prompt_v2": "account",
+  "prompt_v3": "account",
+  "large": "account",
+  "small": "account"
+ },
+ "t256": {
+  "prompt_v1": "billing",
+  "prompt_v2": "billing",
+  "prompt_v3": "billing",
+  "large": "billing",
+  "small": "billing"
+ },
+ "t257": {
+  "prompt_v1": "technical",
+  "prompt_v2": "other",
+  "prompt_v3": "other",
+  "large": "other",
+  "small": "other"
+ },
+ "t258": {
+  "prompt_v1": "other",
+  "prompt_v2": "other",
+  "prompt_v3": "other",
+  "large": "other",
+  "small": "other"
+ },
+ "t259": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "shipping",
+  "prompt_v3": "shipping",
+  "large": "billing",
+  "small": "billing"
+ },
+ "t260": {
+  "prompt_v1": "other",
+  "prompt_v2": "other",
+  "prompt_v3": "technical",
+  "large": "other",
+  "small": "other"
+ },
+ "t261": {
+  "prompt_v1": "billing",
+  "prompt_v2": "billing",
+  "prompt_v3": "shipping",
+  "large": "shipping",
+  "small": "shipping"
+ },
+ "t262": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "account",
+  "prompt_v3": "account",
+  "large": "account",
+  "small": "account"
+ },
+ "t263": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "technical",
+  "prompt_v3": "technical",
+  "large": "shipping",
+  "small": "shipping"
+ },
+ "t264": {
+  "prompt_v1": "billing",
+  "prompt_v2": "billing",
+  "prompt_v3": "billing",
+  "large": "billing",
+  "small": "billing"
+ },
+ "t265": {
+  "prompt_v1": "billing",
+  "prompt_v2": "billing",
+  "prompt_v3": "shipping",
+  "large": "billing",
+  "small": "billing"
+ },
+ "t266": {
+  "prompt_v1": "other",
+  "prompt_v2": "other",
+  "prompt_v3": "other",
+  "large": "other",
+  "small": "other"
+ },
+ "t267": {
+  "prompt_v1": "other",
+  "prompt_v2": "other",
+  "prompt_v3": "shipping",
+  "large": "shipping",
+  "small": "shipping"
+ },
+ "t268": {
+  "prompt_v1": "other",
+  "prompt_v2": "other",
+  "prompt_v3": "other",
+  "large": "other",
+  "small": "account"
+ },
+ "t269": {
+  "prompt_v1": "billing",
+  "prompt_v2": "billing",
+  "prompt_v3": "billing",
+  "large": "other",
+  "small": "other"
+ },
+ "t270": {
+  "prompt_v1": "billing",
+  "prompt_v2": "billing",
+  "prompt_v3": "billing",
+  "large": "billing",
+  "small": "billing"
+ },
+ "t271": {
+  "prompt_v1": "technical",
+  "prompt_v2": "technical",
+  "prompt_v3": "technical",
+  "large": "other",
+  "small": "other"
+ },
+ "t272": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "shipping",
+  "prompt_v3": "shipping",
+  "large": "shipping",
+  "small": "account"
+ },
+ "t273": {
+  "prompt_v1": "account",
+  "prompt_v2": "account",
+  "prompt_v3": "account",
+  "large": "shipping",
+  "small": "shipping"
+ },
+ "t274": {
+  "prompt_v1": "other",
+  "prompt_v2": "other",
+  "prompt_v3": "other",
+  "large": "other",
+  "small": "other"
+ },
+ "t275": {
+  "prompt_v1": "billing",
+  "prompt_v2": "other",
+  "prompt_v3": "billing",
+  "large": "other",
+  "small": "other"
+ },
+ "t276": {
+  "prompt_v1": "billing",
+  "prompt_v2": "billing",
+  "prompt_v3": "billing",
+  "large": "billing",
+  "small": "billing"
+ },
+ "t277": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "shipping",
+  "prompt_v3": "shipping",
+  "large": "shipping",
+  "small": "shipping"
+ },
+ "t278": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "account",
+  "prompt_v3": "shipping",
+  "large": "account",
+  "small": "account"
+ },
+ "t279": {
+  "prompt_v1": "technical",
+  "prompt_v2": "technical",
+  "prompt_v3": "technical",
+  "large": "technical",
+  "small": "technical"
+ },
+ "t280": {
+  "prompt_v1": "account",
+  "prompt_v2": "account",
+  "prompt_v3": "account",
+  "large": "account",
+  "small": "account"
+ },
+ "t281": {
+  "prompt_v1": "technical",
+  "prompt_v2": "technical",
+  "prompt_v3": "technical",
+  "large": "technical",
+  "small": "technical"
+ },
+ "t282": {
+  "prompt_v1": "other",
+  "prompt_v2": "other",
+  "prompt_v3": "other",
+  "large": "other",
+  "small": "other"
+ },
+ "t283": {
+  "prompt_v1": "account",
+  "prompt_v2": "account",
+  "prompt_v3": "account",
+  "large": "technical",
+  "small": "account"
+ },
+ "t284": {
+  "prompt_v1": "billing",
+  "prompt_v2": "billing",
+  "prompt_v3": "billing",
+  "large": "account",
+  "small": "account"
+ },
+ "t285": {
+  "prompt_v1": "account",
+  "prompt_v2": "account",
+  "prompt_v3": "account",
+  "large": "account",
+  "small": "account"
+ },
+ "t286": {
+  "prompt_v1": "account",
+  "prompt_v2": "account",
+  "prompt_v3": "account",
+  "large": "account",
+  "small": "account"
+ },
+ "t287": {
+  "prompt_v1": "billing",
+  "prompt_v2": "billing",
+  "prompt_v3": "billing",
+  "large": "billing",
+  "small": "billing"
+ },
+ "t288": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "shipping",
+  "prompt_v3": "shipping",
+  "large": "other",
+  "small": "other"
+ },
+ "t289": {
+  "prompt_v1": "technical",
+  "prompt_v2": "technical",
+  "prompt_v3": "technical",
+  "large": "technical",
+  "small": "technical"
+ },
+ "t290": {
+  "prompt_v1": "account",
+  "prompt_v2": "other",
+  "prompt_v3": "other",
+  "large": "other",
+  "small": "other"
+ },
+ "t291": {
+  "prompt_v1": "other",
+  "prompt_v2": "other",
+  "prompt_v3": "other",
+  "large": "other",
+  "small": "other"
+ },
+ "t292": {
+  "prompt_v1": "billing",
+  "prompt_v2": "billing",
+  "prompt_v3": "billing",
+  "large": "other",
+  "small": "other"
+ },
+ "t293": {
+  "prompt_v1": "technical",
+  "prompt_v2": "technical",
+  "prompt_v3": "technical",
+  "large": "technical",
+  "small": "technical"
+ },
+ "t294": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "billing",
+  "prompt_v3": "billing",
+  "large": "billing",
+  "small": "billing"
+ },
+ "t295": {
+  "prompt_v1": "technical",
+  "prompt_v2": "technical",
+  "prompt_v3": "technical",
+  "large": "billing",
+  "small": "billing"
+ },
+ "t296": {
+  "prompt_v1": "account",
+  "prompt_v2": "billing",
+  "prompt_v3": "billing",
+  "large": "account",
+  "small": "account"
+ },
+ "t297": {
+  "prompt_v1": "shipping",
+  "prompt_v2": "shipping",
+  "prompt_v3": "shipping",
+  "large": "shipping",
+  "small": "shipping"
+ },
+ "t298": {
+  "prompt_v1": "account",
+  "prompt_v2": "account",
+  "prompt_v3": "account",
+  "large": "technical",
+  "small": "account"
+ },
+ "t299": {
+  "prompt_v1": "technical",
+  "prompt_v2": "technical",
+  "prompt_v3": "technical",
+  "large": "shipping",
+  "small": "shipping"
+ },
+ "t300": {
+  "prompt_v1": "billing",
+  "prompt_v2": "billing",
+  "prompt_v3": "billing",
+  "large": "billing",
+  "small": "billing"
+ }
+}

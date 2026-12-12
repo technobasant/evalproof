@@ -1,0 +1,300 @@
+{"id": "t001", "input": "Exports from our annual licence come out empty.", "reference": "technical", "tags": ["segment:enterprise"]}
+{"id": "t002", "input": "Can I merge two accounts of the reporting module? I am on a trip until Friday.", "reference": "account", "tags": ["segment:enterprise"]}
+{"id": "t003", "input": "Please refund the team workspace, I cancelled it. This is the second time I write.", "reference": "billing", "tags": ["segment:team"]}
+{"id": "t004", "input": "the analytics add-on arrived damaged. Please answer today if you can.", "reference": "shipping", "tags": ["segment:team"]}
+{"id": "t005", "input": "The dashboard in the reporting module is very slow today. Please answer today if you can.", "reference": "technical", "tags": ["segment:free"]}
+{"id": "t006", "input": "Do you have a status page for order 4417? My manager is asking about it.", "reference": "other", "tags": ["segment:enterprise"]}
+{"id": "t007", "input": "The mobile app for our annual licence is not loading my projects. I am on a trip until Friday.", "reference": "technical", "tags": ["segment:enterprise"]}
+{"id": "t008", "input": "Please refund the reporting module, I cancelled it. My manager is asking about it.", "reference": "billing", "tags": ["segment:team"]}
+{"id": "t009", "input": "Please reset the password for the mobile app. Please answer today if you can.", "reference": "account", "tags": ["segment:team"]}
+{"id": "t010", "input": "How do I turn on two-factor sign-in for the desk kit? I am on a trip until Friday.", "reference": "account", "tags": ["segment:free"]}
+{"id": "t011", "input": "I cannot log in to my March order.", "reference": "account", "tags": ["segment:enterprise"]}
+{"id": "t012", "input": "Why did the price of my March order go up? It started on Monday.", "reference": "billing", "tags": ["segment:enterprise"]}
+{"id": "t013", "input": "I need the tracking number for the desk kit. This is the second time I write.", "reference": "shipping", "tags": ["segment:team"]}
+{"id": "t014", "input": "Do you have a partner programme for the mobile app? It started on Monday.", "reference": "other", "tags": ["segment:team"]}
+{"id": "t015", "input": "our annual licence freezes after the last update. My manager is asking about it.", "reference": "technical", "tags": ["segment:free"]}
+{"id": "t016", "input": "I need the tracking number for the analytics add-on. My manager is asking about it.", "reference": "shipping", "tags": ["segment:enterprise"]}
+{"id": "t017", "input": "I want to change the email address on the mobile app. My manager is asking about it.", "reference": "account", "tags": ["segment:enterprise"]}
+{"id": "t018", "input": "Please refund the mobile app, I cancelled it. This is the second time I write.", "reference": "billing", "tags": ["segment:team"]}
+{"id": "t019", "input": "Exports from the analytics add-on come out empty. This is the second time I write.", "reference": "technical", "tags": ["segment:team"]}
+{"id": "t020", "input": "The parcel with the starter bundle was marked as delivered but I never got it. Please answer today if you can.", "reference": "shipping", "tags": ["segment:free"]}
+{"id": "t021", "input": "How do I turn on two-factor sign-in for the reporting module? This is the second time I write.", "reference": "account", "tags": ["segment:enterprise"]}
+{"id": "t022", "input": "The receipt for the starter bundle has the wrong company name. This is the second time I write.", "reference": "billing", "tags": ["segment:enterprise"]}
+{"id": "t023", "input": "The parcel with order 4417 was marked as delivered but I never got it. Please answer today if you can.", "reference": "shipping", "tags": ["segment:team"]}
+{"id": "t024", "input": "I cannot log in to the reporting module. This is the second time I write.", "reference": "account", "tags": ["segment:team"]}
+{"id": "t025", "input": "How do I turn on two-factor sign-in for the starter bundle? My manager is asking about it.", "reference": "account", "tags": ["segment:free"]}
+{"id": "t026", "input": "Can I merge two accounts of our annual licence? I am on a trip until Friday.", "reference": "account", "tags": ["segment:enterprise"]}
+{"id": "t027", "input": "A colleague left, please remove their seat from our annual licence. My manager is asking about it.", "reference": "account", "tags": ["segment:enterprise"]}
+{"id": "t028", "input": "our annual licence crashes when I open the settings page. My manager is asking about it.", "reference": "technical", "tags": ["segment:team"]}
+{"id": "t029", "input": "The parcel with the starter bundle was marked as delivered but I never got it. My manager is asking about it.", "reference": "shipping", "tags": ["segment:team"]}
+{"id": "t030", "input": "The API of our annual licence returns a timeout.", "reference": "technical", "tags": ["segment:free"]}
+{"id": "t031", "input": "the desk kit freezes after the last update. It started on Monday.", "reference": "technical", "tags": ["segment:enterprise"]}
+{"id": "t032", "input": "Do you have a partner programme for the desk kit? My manager is asking about it.", "reference": "other", "tags": ["segment:enterprise"]}
+{"id": "t033", "input": "How do I turn on two-factor sign-in for the Pro plan? I am on a trip until Friday.", "reference": "account", "tags": ["segment:team"]}
+{"id": "t034", "input": "Exports from the reporting module come out empty. I am on a trip until Friday.", "reference": "technical", "tags": ["segment:team"]}
+{"id": "t035", "input": "My username for the starter bundle was typed wrong when I signed up. Please answer today if you can.", "reference": "account", "tags": ["segment:free"]}
+{"id": "t036", "input": "Why did the price of the desk kit go up? Please answer today if you can.", "reference": "billing", "tags": ["segment:enterprise"]}
+{"id": "t037", "input": "I get an error when the starter bundle tries to sync. This is the second time I write.", "reference": "technical", "tags": ["segment:enterprise"]}
+{"id": "t038", "input": "the reporting module freezes after the last update. This is the second time I write.", "reference": "technical", "tags": ["segment:team"]}
+{"id": "t039", "input": "Can I merge two accounts of order 4417? I am on a trip until Friday.", "reference": "account", "tags": ["segment:team"]}
+{"id": "t040", "input": "Can I merge two accounts of our annual licence? Please answer today if you can.", "reference": "account", "tags": ["segment:free"]}
+{"id": "t041", "input": "Do you plan to support more languages in the analytics add-on? I am on a trip until Friday.", "reference": "other", "tags": ["segment:enterprise"]}
+{"id": "t042", "input": "My package from order 4417 has not arrived. My manager is asking about it.", "reference": "shipping", "tags": ["segment:enterprise"]}
+{"id": "t043", "input": "The courier left the desk kit at the wrong address. It started on Monday.", "reference": "shipping", "tags": ["segment:team"]}
+{"id": "t044", "input": "I got a sign-in alert for the desk kit that was not me. My manager is asking about it.", "reference": "account", "tags": ["segment:team"]}
+{"id": "t045", "input": "Please reset the password for my March order. Please answer today if you can.", "reference": "account", "tags": ["segment:free"]}
+{"id": "t046", "input": "The dashboard in the mobile app is very slow today. This is the second time I write.", "reference": "technical", "tags": ["segment:enterprise"]}
+{"id": "t047", "input": "The courier left the Pro plan at the wrong address. My manager is asking about it.", "reference": "shipping", "tags": ["segment:enterprise"]}
+{"id": "t048", "input": "Do you have a status page for my March order?", "reference": "other", "tags": ["segment:team"]}
+{"id": "t049", "input": "Can I change the delivery date for the mobile app?", "reference": "shipping", "tags": ["segment:team"]}
+{"id": "t050", "input": "Why did the price of the Pro plan go up? This is the second time I write.", "reference": "billing", "tags": ["segment:free"]}
+{"id": "t051", "input": "I cannot log in to the desk kit. This is the second time I write.", "reference": "account", "tags": ["segment:enterprise"]}
+{"id": "t052", "input": "The API of the desk kit returns a timeout. My manager is asking about it.", "reference": "technical", "tags": ["segment:enterprise"]}
+{"id": "t053", "input": "the desk kit arrived damaged.", "reference": "shipping", "tags": ["segment:team"]}
+{"id": "t054", "input": "I get an error when the starter bundle tries to sync. My manager is asking about it.", "reference": "technical", "tags": ["segment:team"]}
+{"id": "t055", "input": "I was charged twice for order 4417. I am on a trip until Friday.", "reference": "billing", "tags": ["segment:free"]}
+{"id": "t056", "input": "the reporting module crashes when I open the settings page. This is the second time I write.", "reference": "technical", "tags": ["segment:enterprise"]}
+{"id": "t057", "input": "How do I turn on two-factor sign-in for the analytics add-on? This is the second time I write.", "reference": "account", "tags": ["segment:enterprise"]}
+{"id": "t058", "input": "Can I change the delivery date for the starter bundle? This is the second time I write.", "reference": "shipping", "tags": ["segment:team"]}
+{"id": "t059", "input": "I cannot log in to the team workspace. Please answer today if you can.", "reference": "account", "tags": ["segment:team"]}
+{"id": "t060", "input": "I was charged twice for the team workspace. I am on a trip until Friday.", "reference": "billing", "tags": ["segment:free"]}
+{"id": "t061", "input": "Do you plan to support more languages in the starter bundle? It started on Monday.", "reference": "other", "tags": ["segment:enterprise"]}
+{"id": "t062", "input": "My package from the mobile app has not arrived.", "reference": "shipping", "tags": ["segment:enterprise"]}
+{"id": "t063", "input": "Can I change the delivery date for the reporting module?", "reference": "shipping", "tags": ["segment:team"]}
+{"id": "t064", "input": "Can you move the desk kit to annual billing? This is the second time I write.", "reference": "billing", "tags": ["segment:team"]}
+{"id": "t065", "input": "Part of order 4417 shipped, the rest is missing. This is the second time I write.", "reference": "shipping", "tags": ["segment:free"]}
+{"id": "t066", "input": "I need a credit note for order 4417. This is the second time I write.", "reference": "billing", "tags": ["segment:enterprise"]}
+{"id": "t067", "input": "I cannot log in to the analytics add-on.", "reference": "account", "tags": ["segment:enterprise"]}
+{"id": "t068", "input": "Do you have a status page for the mobile app? This is the second time I write.", "reference": "other", "tags": ["segment:team"]}
+{"id": "t069", "input": "Do you plan to support more languages in the Pro plan? My manager is asking about it.", "reference": "other", "tags": ["segment:team"]}
+{"id": "t070", "input": "Can I change the delivery date for the analytics add-on? This is the second time I write.", "reference": "shipping", "tags": ["segment:free"]}
+{"id": "t071", "input": "The tracking page for the Pro plan has not changed in a week.", "reference": "shipping", "tags": ["segment:enterprise"]}
+{"id": "t072", "input": "Exports from our annual licence come out empty. My manager is asking about it.", "reference": "technical", "tags": ["segment:enterprise"]}
+{"id": "t073", "input": "Do you have a status page for the analytics add-on? My manager is asking about it.", "reference": "other", "tags": ["segment:team"]}
+{"id": "t074", "input": "Who can I talk to about a press mention of the desk kit? Please answer today if you can.", "reference": "other", "tags": ["segment:team"]}
+{"id": "t075", "input": "my March order crashes when I open the settings page. It started on Monday.", "reference": "technical", "tags": ["segment:free"]}
+{"id": "t076", "input": "Do you plan to support more languages in the Pro plan? I am on a trip until Friday.", "reference": "other", "tags": ["segment:enterprise"]}
+{"id": "t077", "input": "I want to change the email address on the analytics add-on. Please answer today if you can.", "reference": "account", "tags": ["segment:enterprise"]}
+{"id": "t078", "input": "Who can I talk to about a press mention of the Pro plan? Please answer today if you can.", "reference": "other", "tags": ["segment:team"]}
+{"id": "t079", "input": "The tracking page for the desk kit has not changed in a week. This is the second time I write.", "reference": "shipping", "tags": ["segment:team"]}
+{"id": "t080", "input": "Do you plan to support more languages in the reporting module? I am on a trip until Friday.", "reference": "other", "tags": ["segment:free"]}
+{"id": "t081", "input": "I would like to suggest a feature for our annual licence. It started on Monday.", "reference": "other", "tags": ["segment:enterprise"]}
+{"id": "t082", "input": "Can you move the reporting module to annual billing?", "reference": "billing", "tags": ["segment:enterprise"]}
+{"id": "t083", "input": "Do you have a partner programme for order 4417? I am on a trip until Friday.", "reference": "other", "tags": ["segment:team"]}
+{"id": "t084", "input": "The parcel with the team workspace was marked as delivered but I never got it. Please answer today if you can.", "reference": "shipping", "tags": ["segment:team"]}
+{"id": "t085", "input": "Can you send me the privacy policy for the desk kit? It started on Monday.", "reference": "other", "tags": ["segment:free"]}
+{"id": "t086", "input": "Can I change the delivery date for the team workspace? My manager is asking about it.", "reference": "shipping", "tags": ["segment:enterprise"]}
+{"id": "t087", "input": "Where do I find the invoice for the mobile app?", "reference": "billing", "tags": ["segment:enterprise"]}
+{"id": "t088", "input": "I was charged twice for the desk kit. It started on Monday.", "reference": "billing", "tags": ["segment:team"]}
+{"id": "t089", "input": "Where do I find the invoice for our annual licence?", "reference": "billing", "tags": ["segment:team"]}
+{"id": "t090", "input": "Can I change the delivery date for the reporting module? It started on Monday.", "reference": "shipping", "tags": ["segment:free"]}
+{"id": "t091", "input": "Do you have a partner programme for the team workspace? I am on a trip until Friday.", "reference": "other", "tags": ["segment:enterprise"]}
+{"id": "t092", "input": "Why did the price of the desk kit go up?", "reference": "billing", "tags": ["segment:enterprise"]}
+{"id": "t093", "input": "I get an error when the starter bundle tries to sync. I am on a trip until Friday.", "reference": "technical", "tags": ["segment:team"]}
+{"id": "t094", "input": "I need a credit note for the desk kit. I am on a trip until Friday.", "reference": "billing", "tags": ["segment:team"]}
+{"id": "t095", "input": "Do you have a partner programme for the starter bundle? My manager is asking about it.", "reference": "other", "tags": ["segment:free"]}
+{"id": "t096", "input": "Can I merge two accounts of the team workspace?", "reference": "account", "tags": ["segment:enterprise"]}
+{"id": "t097", "input": "Can you send me the privacy policy for the Pro plan? Please answer today if you can.", "reference": "other", "tags": ["segment:enterprise"]}
+{"id": "t098", "input": "My package from the Pro plan has not arrived. I am on a trip until Friday.", "reference": "shipping", "tags": ["segment:team"]}
+{"id": "t099", "input": "There is a bug in how order 4417 sorts the list. Please answer today if you can.", "reference": "technical", "tags": ["segment:team"]}
+{"id": "t100", "input": "I want to change the email address on the team workspace. It started on Monday.", "reference": "account", "tags": ["segment:free"]}
+{"id": "t101", "input": "the analytics add-on crashes when I open the settings page. My manager is asking about it.", "reference": "technical", "tags": ["segment:enterprise"]}
+{"id": "t102", "input": "How do I turn on two-factor sign-in for my March order? My manager is asking about it.", "reference": "account", "tags": ["segment:enterprise"]}
+{"id": "t103", "input": "Where do I find the invoice for the analytics add-on? My manager is asking about it.", "reference": "billing", "tags": ["segment:team"]}
+{"id": "t104", "input": "A colleague left, please remove their seat from my March order.", "reference": "account", "tags": ["segment:team"]}
+{"id": "t105", "input": "I was charged twice for our annual licence. My manager is asking about it.", "reference": "billing", "tags": ["segment:free"]}
+{"id": "t106", "input": "I get an error when the Pro plan tries to sync. It started on Monday.", "reference": "technical", "tags": ["segment:enterprise"]}
+{"id": "t107", "input": "Can I change the delivery date for the starter bundle?", "reference": "shipping", "tags": ["segment:enterprise"]}
+{"id": "t108", "input": "I need the tracking number for order 4417. It started on Monday.", "reference": "shipping", "tags": ["segment:team"]}
+{"id": "t109", "input": "I would like to suggest a feature for the starter bundle. I am on a trip until Friday.", "reference": "other", "tags": ["segment:team"]}
+{"id": "t110", "input": "My username for the Pro plan was typed wrong when I signed up.", "reference": "account", "tags": ["segment:free"]}
+{"id": "t111", "input": "I need the tracking number for the analytics add-on. It started on Monday.", "reference": "shipping", "tags": ["segment:enterprise"]}
+{"id": "t112", "input": "Do you plan to support more languages in our annual licence?", "reference": "other", "tags": ["segment:enterprise"]}
+{"id": "t113", "input": "The mobile app for order 4417 is not loading my projects. This is the second time I write.", "reference": "technical", "tags": ["segment:team"]}
+{"id": "t114", "input": "The receipt for the team workspace has the wrong company name.", "reference": "billing", "tags": ["segment:team"]}
+{"id": "t115", "input": "My card was declined but my March order still shows as pending. This is the second time I write.", "reference": "billing", "tags": ["segment:free"]}
+{"id": "t116", "input": "I cannot log in to our annual licence. It started on Monday.", "reference": "account", "tags": ["segment:enterprise"]}
+{"id": "t117", "input": "The parcel with the analytics add-on was marked as delivered but I never got it. I am on a trip until Friday.", "reference": "shipping", "tags": ["segment:enterprise"]}
+{"id": "t118", "input": "the Pro plan arrived damaged. My manager is asking about it.", "reference": "shipping", "tags": ["segment:team"]}
+{"id": "t119", "input": "Do you have a status page for the Pro plan? My manager is asking about it.", "reference": "other", "tags": ["segment:team"]}
+{"id": "t120", "input": "There is a bug in how order 4417 sorts the list. It started on Monday.", "reference": "technical", "tags": ["segment:free"]}
+{"id": "t121", "input": "Do you have a status page for our annual licence?", "reference": "other", "tags": ["segment:enterprise"]}
+{"id": "t122", "input": "A colleague left, please remove their seat from the analytics add-on. Please answer today if you can.", "reference": "account", "tags": ["segment:enterprise"]}
+{"id": "t123", "input": "my March order arrived damaged. My manager is asking about it.", "reference": "shipping", "tags": ["segment:team"]}
+{"id": "t124", "input": "Why did the price of the mobile app go up? Please answer today if you can.", "reference": "billing", "tags": ["segment:team"]}
+{"id": "t125", "input": "The receipt for the Pro plan has the wrong company name.", "reference": "billing", "tags": ["segment:free"]}
+{"id": "t126", "input": "I cannot log in to the analytics add-on. This is the second time I write.", "reference": "account", "tags": ["segment:enterprise"]}
+{"id": "t127", "input": "My card was declined but the mobile app still shows as pending. I am on a trip until Friday.", "reference": "billing", "tags": ["segment:enterprise"]}
+{"id": "t128", "input": "Please reset the password for order 4417. Please answer today if you can.", "reference": "account", "tags": ["segment:team"]}
+{"id": "t129", "input": "Do you have a partner programme for the starter bundle?", "reference": "other", "tags": ["segment:team"]}
+{"id": "t130", "input": "I need a credit note for the desk kit. This is the second time I write.", "reference": "billing", "tags": ["segment:free"]}
+{"id": "t131", "input": "Where do I find the invoice for order 4417? This is the second time I write.", "reference": "billing", "tags": ["segment:enterprise"]}
+{"id": "t132", "input": "I want to change the email address on our annual licence. It started on Monday.", "reference": "account", "tags": ["segment:enterprise"]}
+{"id": "t133", "input": "My package from order 4417 has not arrived. It started on Monday.", "reference": "shipping", "tags": ["segment:team"]}
+{"id": "t134", "input": "I got a sign-in alert for the reporting module that was not me.", "reference": "account", "tags": ["segment:team"]}
+{"id": "t135", "input": "The API of the analytics add-on returns a timeout. It started on Monday.", "reference": "technical", "tags": ["segment:free"]}
+{"id": "t136", "input": "I got a sign-in alert for order 4417 that was not me. This is the second time I write.", "reference": "account", "tags": ["segment:enterprise"]}
+{"id": "t137", "input": "The receipt for order 4417 has the wrong company name.", "reference": "billing", "tags": ["segment:enterprise"]}
+{"id": "t138", "input": "Can I change the delivery date for order 4417? Please answer today if you can.", "reference": "shipping", "tags": ["segment:team"]}
+{"id": "t139", "input": "my March order crashes when I open the settings page. I am on a trip until Friday.", "reference": "technical", "tags": ["segment:team"]}
+{"id": "t140", "input": "The tracking page for the mobile app has not changed in a week.", "reference": "shipping", "tags": ["segment:free"]}
+{"id": "t141", "input": "A colleague left, please remove their seat from the reporting module. I am on a trip until Friday.", "reference": "account", "tags": ["segment:enterprise"]}
+{"id": "t142", "input": "There is a bug in how the reporting module sorts the list. I am on a trip until Friday.", "reference": "technical", "tags": ["segment:enterprise"]}
+{"id": "t143", "input": "Can I change the delivery date for our annual licence? Please answer today if you can.", "reference": "shipping", "tags": ["segment:team"]}
+{"id": "t144", "input": "The courier left the desk kit at the wrong address. This is the second time I write.", "reference": "shipping", "tags": ["segment:team"]}
+{"id": "t145", "input": "Please reset the password for the mobile app.", "reference": "account", "tags": ["segment:free"]}
+{"id": "t146", "input": "Can I change the delivery date for the team workspace? This is the second time I write.", "reference": "shipping", "tags": ["segment:enterprise"]}
+{"id": "t147", "input": "I got a sign-in alert for our annual licence that was not me. Please answer today if you can.", "reference": "account", "tags": ["segment:enterprise"]}
+{"id": "t148", "input": "Can I change the delivery date for the desk kit?", "reference": "shipping", "tags": ["segment:team"]}
+{"id": "t149", "input": "The receipt for the analytics add-on has the wrong company name. It started on Monday.", "reference": "billing", "tags": ["segment:team"]}
+{"id": "t150", "input": "the reporting module crashes when I open the settings page. It started on Monday.", "reference": "technical", "tags": ["segment:free"]}
+{"id": "t151", "input": "Can you send me the privacy policy for the reporting module? My manager is asking about it.", "reference": "other", "tags": ["segment:enterprise"]}
+{"id": "t152", "input": "Can you send me the privacy policy for the starter bundle? I am on a trip until Friday.", "reference": "other", "tags": ["segment:enterprise"]}
+{"id": "t153", "input": "Can I merge two accounts of the desk kit? I am on a trip until Friday.", "reference": "account", "tags": ["segment:team"]}
+{"id": "t154", "input": "I would like to give feedback on the analytics add-on. My manager is asking about it.", "reference": "other", "tags": ["segment:team"]}
+{"id": "t155", "input": "Where do I find the invoice for order 4417? It started on Monday.", "reference": "billing", "tags": ["segment:free"]}
+{"id": "t156", "input": "My package from my March order has not arrived. I am on a trip until Friday.", "reference": "shipping", "tags": ["segment:enterprise"]}
+{"id": "t157", "input": "I was charged twice for the Pro plan. My manager is asking about it.", "reference": "billing", "tags": ["segment:enterprise"]}
+{"id": "t158", "input": "How do I turn on two-factor sign-in for my March order? Please answer today if you can.", "reference": "account", "tags": ["segment:team"]}
+{"id": "t159", "input": "I would like to give feedback on our annual licence. Please answer today if you can.", "reference": "other", "tags": ["segment:team"]}
+{"id": "t160", "input": "Can I change the delivery date for my March order? I am on a trip until Friday.", "reference": "shipping", "tags": ["segment:free"]}
+{"id": "t161", "input": "order 4417 freezes after the last update. It started on Monday.", "reference": "technical", "tags": ["segment:enterprise"]}
+{"id": "t162", "input": "I would like to suggest a feature for the Pro plan. Please answer today if you can.", "reference": "other", "tags": ["segment:enterprise"]}
+{"id": "t163", "input": "Why did the price of the desk kit go up? My manager is asking about it.", "reference": "billing", "tags": ["segment:team"]}
+{"id": "t164", "input": "Can you move the mobile app to annual billing? My manager is asking about it.", "reference": "billing", "tags": ["segment:team"]}
+{"id": "t165", "input": "My package from the mobile app has not arrived. Please answer today if you can.", "reference": "shipping", "tags": ["segment:free"]}
+{"id": "t166", "input": "the reporting module freezes after the last update. It started on Monday.", "reference": "technical", "tags": ["segment:enterprise"]}
+{"id": "t167", "input": "I need a credit note for the starter bundle. It started on Monday.", "reference": "billing", "tags": ["segment:enterprise"]}
+{"id": "t168", "input": "Can you send me the privacy policy for the starter bundle?", "reference": "other", "tags": ["segment:team"]}
+{"id": "t169", "input": "Please reset the password for the Pro plan.", "reference": "account", "tags": ["segment:team"]}
+{"id": "t170", "input": "Who can I talk to about a press mention of order 4417?", "reference": "other", "tags": ["segment:free"]}
+{"id": "t171", "input": "Exports from the starter bundle come out empty. This is the second time I write.", "reference": "technical", "tags": ["segment:enterprise"]}
+{"id": "t172", "input": "Can I merge two accounts of my March order? I am on a trip until Friday.", "reference": "account", "tags": ["segment:enterprise"]}
+{"id": "t173", "input": "The parcel with my March order was marked as delivered but I never got it. Please answer today if you can.", "reference": "shipping", "tags": ["segment:team"]}
+{"id": "t174", "input": "There is a bug in how our annual licence sorts the list. My manager is asking about it.", "reference": "technical", "tags": ["segment:team"]}
+{"id": "t175", "input": "the mobile app crashes when I open the settings page.", "reference": "technical", "tags": ["segment:free"]}
+{"id": "t176", "input": "Can you move the mobile app to annual billing?", "reference": "billing", "tags": ["segment:enterprise"]}
+{"id": "t177", "input": "I want to change the email address on the desk kit. Please answer today if you can.", "reference": "account", "tags": ["segment:enterprise"]}
+{"id": "t178", "input": "My username for the mobile app was typed wrong when I signed up.", "reference": "account", "tags": ["segment:team"]}
+{"id": "t179", "input": "Exports from the mobile app come out empty. My manager is asking about it.", "reference": "technical", "tags": ["segment:team"]}
+{"id": "t180", "input": "I would like to suggest a feature for the mobile app. I am on a trip until Friday.", "reference": "other", "tags": ["segment:free"]}
+{"id": "t181", "input": "I want to change the email address on order 4417.", "reference": "account", "tags": ["segment:enterprise"]}
+{"id": "t182", "input": "My username for the mobile app was typed wrong when I signed up. It started on Monday.", "reference": "account", "tags": ["segment:enterprise"]}
+{"id": "t183", "input": "The tracking page for the team workspace has not changed in a week. This is the second time I write.", "reference": "shipping", "tags": ["segment:team"]}
+{"id": "t184", "input": "Can you move the analytics add-on to annual billing?", "reference": "billing", "tags": ["segment:team"]}
+{"id": "t185", "input": "the Pro plan arrived damaged. Please answer today if you can.", "reference": "shipping", "tags": ["segment:free"]}
+{"id": "t186", "input": "I cannot log in to the team workspace. This is the second time I write.", "reference": "account", "tags": ["segment:enterprise"]}
+{"id": "t187", "input": "I got a sign-in alert for our annual licence that was not me. My manager is asking about it.", "reference": "account", "tags": ["segment:enterprise"]}
+{"id": "t188", "input": "The parcel with the desk kit was marked as delivered but I never got it. It started on Monday.", "reference": "shipping", "tags": ["segment:team"]}
+{"id": "t189", "input": "I got a sign-in alert for the mobile app that was not me. It started on Monday.", "reference": "account", "tags": ["segment:team"]}
+{"id": "t190", "input": "I get an error when order 4417 tries to sync. This is the second time I write.", "reference": "technical", "tags": ["segment:free"]}
+{"id": "t191", "input": "I was charged twice for order 4417.", "reference": "billing", "tags": ["segment:enterprise"]}
+{"id": "t192", "input": "I need a credit note for the team workspace.", "reference": "billing", "tags": ["segment:enterprise"]}
+{"id": "t193", "input": "My package from the desk kit has not arrived. My manager is asking about it.", "reference": "shipping", "tags": ["segment:team"]}
+{"id": "t194", "input": "My card was declined but the Pro plan still shows as pending. I am on a trip until Friday.", "reference": "billing", "tags": ["segment:team"]}
+{"id": "t195", "input": "I would like to give feedback on the desk kit. I am on a trip until Friday.", "reference": "other", "tags": ["segment:free"]}
+{"id": "t196", "input": "Why did the price of our annual licence go up? I am on a trip until Friday.", "reference": "billing", "tags": ["segment:enterprise"]}
+{"id": "t197", "input": "order 4417 crashes when I open the settings page. Please answer today if you can.", "reference": "technical", "tags": ["segment:enterprise"]}
+{"id": "t198", "input": "Do you plan to support more languages in my March order? Please answer today if you can.", "reference": "other", "tags": ["segment:team"]}
+{"id": "t199", "input": "Can you move the reporting module to annual billing? It started on Monday.", "reference": "billing", "tags": ["segment:team"]}
+{"id": "t200", "input": "Is there a student discount for the analytics add-on? I am on a trip until Friday.", "reference": "other", "tags": ["segment:free"]}
+{"id": "t201", "input": "Why did the price of the analytics add-on go up?", "reference": "billing", "tags": ["segment:enterprise"]}
+{"id": "t202", "input": "Part of the desk kit shipped, the rest is missing. I am on a trip until Friday.", "reference": "shipping", "tags": ["segment:enterprise"]}
+{"id": "t203", "input": "A colleague left, please remove their seat from the desk kit. My manager is asking about it.", "reference": "account", "tags": ["segment:team"]}
+{"id": "t204", "input": "Exports from the team workspace come out empty. It started on Monday.", "reference": "technical", "tags": ["segment:team"]}
+{"id": "t205", "input": "Exports from my March order come out empty. My manager is asking about it.", "reference": "technical", "tags": ["segment:free"]}
+{"id": "t206", "input": "The tracking page for the Pro plan has not changed in a week. It started on Monday.", "reference": "shipping", "tags": ["segment:enterprise"]}
+{"id": "t207", "input": "Can you move order 4417 to annual billing? My manager is asking about it.", "reference": "billing", "tags": ["segment:enterprise"]}
+{"id": "t208", "input": "I need the tracking number for the desk kit. Please answer today if you can.", "reference": "shipping", "tags": ["segment:team"]}
+{"id": "t209", "input": "Please refund order 4417, I cancelled it. I am on a trip until Friday.", "reference": "billing", "tags": ["segment:team"]}
+{"id": "t210", "input": "the team workspace arrived damaged.", "reference": "shipping", "tags": ["segment:free"]}
+{"id": "t211", "input": "There is a bug in how the desk kit sorts the list. I am on a trip until Friday.", "reference": "technical", "tags": ["segment:enterprise"]}
+{"id": "t212", "input": "The dashboard in the starter bundle is very slow today. I am on a trip until Friday.", "reference": "technical", "tags": ["segment:enterprise"]}
+{"id": "t213", "input": "A colleague left, please remove their seat from the Pro plan. I am on a trip until Friday.", "reference": "account", "tags": ["segment:team"]}
+{"id": "t214", "input": "the analytics add-on crashes when I open the settings page. I am on a trip until Friday.", "reference": "technical", "tags": ["segment:team"]}
+{"id": "t215", "input": "Do you have a status page for order 4417? This is the second time I write.", "reference": "other", "tags": ["segment:free"]}
+{"id": "t216", "input": "my March order freezes after the last update. This is the second time I write.", "reference": "technical", "tags": ["segment:enterprise"]}
+{"id": "t217", "input": "I would like to give feedback on the Pro plan. I am on a trip until Friday.", "reference": "other", "tags": ["segment:enterprise"]}
+{"id": "t218", "input": "Who can I talk to about a press mention of order 4417? It started on Monday.", "reference": "other", "tags": ["segment:team"]}
+{"id": "t219", "input": "Exports from the desk kit come out empty. My manager is asking about it.", "reference": "technical", "tags": ["segment:team"]}
+{"id": "t220", "input": "I would like to give feedback on the Pro plan.", "reference": "other", "tags": ["segment:free"]}
+{"id": "t221", "input": "The tracking page for the starter bundle has not changed in a week. Please answer today if you can.", "reference": "shipping", "tags": ["segment:enterprise"]}
+{"id": "t222", "input": "order 4417 freezes after the last update. Please answer today if you can.", "reference": "technical", "tags": ["segment:enterprise"]}
+{"id": "t223", "input": "Can I change the delivery date for order 4417? It started on Monday.", "reference": "shipping", "tags": ["segment:team"]}
+{"id": "t224", "input": "The API of order 4417 returns a timeout.", "reference": "technical", "tags": ["segment:team"]}
+{"id": "t225", "input": "The API of the team workspace returns a timeout. My manager is asking about it.", "reference": "technical", "tags": ["segment:free"]}
+{"id": "t226", "input": "I need a credit note for order 4417. It started on Monday.", "reference": "billing", "tags": ["segment:enterprise"]}
+{"id": "t227", "input": "Why did the price of the team workspace go up? I am on a trip until Friday.", "reference": "billing", "tags": ["segment:enterprise"]}
+{"id": "t228", "input": "The mobile app for our annual licence is not loading my projects.", "reference": "technical", "tags": ["segment:team"]}
+{"id": "t229", "input": "I got a sign-in alert for the mobile app that was not me.", "reference": "account", "tags": ["segment:team"]}
+{"id": "t230", "input": "How do I turn on two-factor sign-in for the mobile app? This is the second time I write.", "reference": "account", "tags": ["segment:free"]}
+{"id": "t231", "input": "I need a credit note for the mobile app. This is the second time I write.", "reference": "billing", "tags": ["segment:enterprise"]}
+{"id": "t232", "input": "Can you send me the privacy policy for order 4417? I am on a trip until Friday.", "reference": "other", "tags": ["segment:enterprise"]}
+{"id": "t233", "input": "Do you plan to support more languages in order 4417? My manager is asking about it.", "reference": "other", "tags": ["segment:team"]}
+{"id": "t234", "input": "I need the tracking number for our annual licence. I am on a trip until Friday.", "reference": "shipping", "tags": ["segment:team"]}
+{"id": "t235", "input": "The parcel with order 4417 was marked as delivered but I never got it.", "reference": "shipping", "tags": ["segment:free"]}
+{"id": "t236", "input": "I need a credit note for my March order. This is the second time I write.", "reference": "billing", "tags": ["segment:enterprise"]}
+{"id": "t237", "input": "our annual licence crashes when I open the settings page. It started on Monday.", "reference": "technical", "tags": ["segment:enterprise"]}
+{"id": "t238", "input": "Do you have a partner programme for the starter bundle? This is the second time I write.", "reference": "other", "tags": ["segment:team"]}
+{"id": "t239", "input": "Can I merge two accounts of the team workspace? Please answer today if you can.", "reference": "account", "tags": ["segment:team"]}
+{"id": "t240", "input": "The mobile app for the team workspace is not loading my projects. This is the second time I write.", "reference": "technical", "tags": ["segment:free"]}
+{"id": "t241", "input": "I want to change the email address on our annual licence. This is the second time I write.", "reference": "account", "tags": ["segment:enterprise"]}
+{"id": "t242", "input": "Can you send me the privacy policy for the team workspace? I am on a trip until Friday.", "reference": "other", "tags": ["segment:enterprise"]}
+{"id": "t243", "input": "Do you plan to support more languages in the Pro plan?", "reference": "other", "tags": ["segment:team"]}
+{"id": "t244", "input": "Can you send me the privacy policy for the starter bundle? My manager is asking about it.", "reference": "other", "tags": ["segment:team"]}
+{"id": "t245", "input": "the reporting module crashes when I open the settings page.", "reference": "technical", "tags": ["segment:free"]}
+{"id": "t246", "input": "A colleague left, please remove their seat from the team workspace. Please answer today if you can.", "reference": "account", "tags": ["segment:enterprise"]}
+{"id": "t247", "input": "The receipt for the mobile app has the wrong company name. This is the second time I write.", "reference": "billing", "tags": ["segment:enterprise"]}
+{"id": "t248", "input": "Can I merge two accounts of the team workspace? This is the second time I write.", "reference": "account", "tags": ["segment:team"]}
+{"id": "t249", "input": "My username for my March order was typed wrong when I signed up. My manager is asking about it.", "reference": "account", "tags": ["segment:team"]}
+{"id": "t250", "input": "Do you have a partner programme for the desk kit? I am on a trip until Friday.", "reference": "other", "tags": ["segment:free"]}
+{"id": "t251", "input": "Is there a student discount for the starter bundle? This is the second time I write.", "reference": "other", "tags": ["segment:enterprise"]}
+{"id": "t252", "input": "Part of the team workspace shipped, the rest is missing. It started on Monday.", "reference": "shipping", "tags": ["segment:enterprise"]}
+{"id": "t253", "input": "I need the tracking number for our annual licence. It started on Monday.", "reference": "shipping", "tags": ["segment:team"]}
+{"id": "t254", "input": "My package from the team workspace has not arrived. This is the second time I write.", "reference": "shipping", "tags": ["segment:team"]}
+{"id": "t255", "input": "I want to change the email address on the Pro plan.", "reference": "account", "tags": ["segment:free"]}
+{"id": "t256", "input": "The receipt for the desk kit has the wrong company name. I am on a trip until Friday.", "reference": "billing", "tags": ["segment:enterprise"]}
+{"id": "t257", "input": "Do you have a partner programme for our annual licence?", "reference": "other", "tags": ["segment:enterprise"]}
+{"id": "t258", "input": "Do you have a status page for the mobile app? Please answer today if you can.", "reference": "other", "tags": ["segment:team"]}
+{"id": "t259", "input": "Can I change the delivery date for the team workspace? Please answer today if you can.", "reference": "shipping", "tags": ["segment:team"]}
+{"id": "t260", "input": "Is there a student discount for order 4417? This is the second time I write.", "reference": "other", "tags": ["segment:free"]}
+{"id": "t261", "input": "Part of the reporting module shipped, the rest is missing. This is the second time I write.", "reference": "shipping", "tags": ["segment:enterprise"]}
+{"id": "t262", "input": "I cannot log in to the starter bundle. Please answer today if you can.", "reference": "account", "tags": ["segment:enterprise"]}
+{"id": "t263", "input": "The API of the reporting module returns a timeout. Please answer today if you can.", "reference": "technical", "tags": ["segment:team"]}
+{"id": "t264", "input": "I need a credit note for the starter bundle. I am on a trip until Friday.", "reference": "billing", "tags": ["segment:team"]}
+{"id": "t265", "input": "Where do I find the invoice for my March order? It started on Monday.", "reference": "billing", "tags": ["segment:free"]}
+{"id": "t266", "input": "I would like to give feedback on our annual licence.", "reference": "other", "tags": ["segment:enterprise"]}
+{"id": "t267", "input": "I need the tracking number for the desk kit. My manager is asking about it.", "reference": "shipping", "tags": ["segment:enterprise"]}
+{"id": "t268", "input": "I would like to give feedback on the reporting module. This is the second time I write.", "reference": "other", "tags": ["segment:team"]}
+{"id": "t269", "input": "My card was declined but the Pro plan still shows as pending. Please answer today if you can.", "reference": "billing", "tags": ["segment:team"]}
+{"id": "t270", "input": "Why did the price of the team workspace go up? It started on Monday.", "reference": "billing", "tags": ["segment:free"]}
+{"id": "t271", "input": "There is a bug in how the mobile app sorts the list. This is the second time I write.", "reference": "technical", "tags": ["segment:enterprise"]}
+{"id": "t272", "input": "The parcel with the desk kit was marked as delivered but I never got it. Please answer today if you can.", "reference": "shipping", "tags": ["segment:enterprise"]}
+{"id": "t273", "input": "The parcel with the Pro plan was marked as delivered but I never got it. My manager is asking about it.", "reference": "shipping", "tags": ["segment:team"]}
+{"id": "t274", "input": "Can you send me the privacy policy for the mobile app? I am on a trip until Friday.", "reference": "other", "tags": ["segment:team"]}
+{"id": "t275", "input": "I would like to suggest a feature for the analytics add-on. Please answer today if you can.", "reference": "other", "tags": ["segment:free"]}
+{"id": "t276", "input": "Where do I find the invoice for the Pro plan? It started on Monday.", "reference": "billing", "tags": ["segment:enterprise"]}
+{"id": "t277", "input": "my March order arrived damaged.", "reference": "shipping", "tags": ["segment:enterprise"]}
+{"id": "t278", "input": "Can I merge two accounts of the Pro plan?", "reference": "account", "tags": ["segment:team"]}
+{"id": "t279", "input": "The dashboard in the team workspace is very slow today. My manager is asking about it.", "reference": "technical", "tags": ["segment:team"]}
+{"id": "t280", "input": "How do I turn on two-factor sign-in for my March order? I am on a trip until Friday.", "reference": "account", "tags": ["segment:free"]}
+{"id": "t281", "input": "There is a bug in how the analytics add-on sorts the list. This is the second time I write.", "reference": "technical", "tags": ["segment:enterprise"]}
+{"id": "t282", "input": "Do you have a partner programme for the desk kit?", "reference": "other", "tags": ["segment:enterprise"]}
+{"id": "t283", "input": "I want to change the email address on order 4417. This is the second time I write.", "reference": "account", "tags": ["segment:team"]}
+{"id": "t284", "input": "Please reset the password for the team workspace.", "reference": "account", "tags": ["segment:team"]}
+{"id": "t285", "input": "A colleague left, please remove their seat from the reporting module. Please answer today if you can.", "reference": "account", "tags": ["segment:free"]}
+{"id": "t286", "input": "I got a sign-in alert for my March order that was not me. Please answer today if you can.", "reference": "account", "tags": ["segment:enterprise"]}
+{"id": "t287", "input": "Where do I find the invoice for my March order? My manager is asking about it.", "reference": "billing", "tags": ["segment:enterprise"]}
+{"id": "t288", "input": "The courier left order 4417 at the wrong address. My manager is asking about it.", "reference": "shipping", "tags": ["segment:team"]}
+{"id": "t289", "input": "The API of my March order returns a timeout. Please answer today if you can.", "reference": "technical", "tags": ["segment:team"]}
+{"id": "t290", "input": "Do you plan to support more languages in order 4417?", "reference": "other", "tags": ["segment:free"]}
+{"id": "t291", "input": "Can you send me the privacy policy for order 4417?", "reference": "other", "tags": ["segment:enterprise"]}
+{"id": "t292", "input": "The receipt for order 4417 has the wrong company name. My manager is asking about it.", "reference": "billing", "tags": ["segment:enterprise"]}
+{"id": "t293", "input": "The mobile app for the analytics add-on is not loading my projects. I am on a trip until Friday.", "reference": "technical", "tags": ["segment:team"]}
+{"id": "t294", "input": "My card was declined but the mobile app still shows as pending.", "reference": "billing", "tags": ["segment:team"]}
+{"id": "t295", "input": "Why did the price of my March order go up? I am on a trip until Friday.", "reference": "billing", "tags": ["segment:free"]}
+{"id": "t296", "input": "I need a credit note for our annual licence. Please answer today if you can.", "reference": "billing", "tags": ["segment:enterprise"]}
+{"id": "t297", "input": "The parcel with the reporting module was marked as delivered but I never got it. I am on a trip until Friday.", "reference": "shipping", "tags": ["segment:enterprise"]}
+{"id": "t298", "input": "Please reset the password for our annual licence.", "reference": "account", "tags": ["segment:team"]}
+{"id": "t299", "input": "our annual licence crashes when I open the settings page. This is the second time I write.", "reference": "technical", "tags": ["segment:team"]}
+{"id": "t300", "input": "My card was declined but the team workspace still shows as pending. I am on a trip until Friday.", "reference": "billing", "tags": ["segment:free"]}

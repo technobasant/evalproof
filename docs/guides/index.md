@@ -14,6 +14,7 @@ Each guide takes one task from start to finish. They are for people who have run
 | [Testing a system in any language](command-target.md) | run a Node.js, Go or shell program as the system, with the case on stdin |
 | [Testing a TypeScript or JavaScript system](typescript.md) | the npm helper: `runCommand`, `serve`, a trace from a Vercel AI SDK or LangChain.js result, `init --node`, and `scan` for TypeScript tools and agents |
 | [Repeated trials](repeated-trials.md) | run each case several times, and compare several candidates in one table |
+| [Release decisions](release-decisions.md) | gate a release on a required gain, an allowed loss or a limit per segment, with the rule frozen before the candidate runs |
 | [Readiness](readiness.md) | which parts of quality a suite covers and which it leaves untested |
 | [Find what is not tested](find-gaps.md) | scan a repository for model calls, agents and tools no suite tests, and draft inputs for them, never answers |
 | [Agent SDK adapters](adapters.md) | build a trace from ADK, LangChain/LangGraph, the Claude Agent SDK, OpenAI Agents, LlamaIndex, CrewAI, Pydantic AI, DSPy, Haystack, AutoGen or Semantic Kernel |

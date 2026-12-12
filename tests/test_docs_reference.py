@@ -464,3 +464,25 @@ def test_announcement_bar_names_the_current_release() -> None:
     assert match.group(1) in (major_minor, __version__), (
         f"overrides/main.html announces evalproof {match.group(1)}, but this is {__version__}"
     )
+
+
+def test_compare_json_page_documents_every_field_of_the_gate_blocks() -> None:
+    """The gate decision, its checks, rules and group rows are documented one row a field."""
+    import dataclasses
+
+    from evalproof.gate import GateCheck, GateDecision, RuleResult
+    from evalproof.groups import GroupRow
+
+    sections = _sections(_page("reference/compare-json.md"))
+    for heading, cls in [
+        ("The gate decision", GateDecision),
+        ("Checks", GateCheck),
+        ("Rules", RuleResult),
+        ("Groups", GroupRow),
+    ]:
+        missing = [f.name for f in dataclasses.fields(cls) if not _row(sections[heading], f.name)]
+        assert not missing, f"{heading}: no row for {missing}"
+    for key in ("file", "sha256", "created_at", "note", "git_commit", "git_dirty"):
+        assert _row(sections["Plan"], key), key
+    assert _row(sections["Plan"], "rule_fixed_before_candidate")
+    assert _row(sections["Plan"], "late_note")

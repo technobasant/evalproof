@@ -1,0 +1,12 @@
+# Scenario 2, first attempt: the same rule on a golden set of only 40 cases.
+name: release-model-small
+dataset: cases-small.jsonl
+system:
+  target: python:replay:large
+scorers:
+  - name: queue
+    type: exact_match
+gate:
+  metric: queue
+  max_drop: 0.02
+  max_loss: 0.05

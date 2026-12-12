@@ -4,6 +4,39 @@ All notable changes are listed here. The project follows [Semantic Versioning](h
 
 ## [Unreleased]
 
+## [Unreleased 1.5.0]
+
+### Added
+
+- Release rules in the gate. `min_gain` requires a gain of at least a margin on a metric, with
+  `gain_rule: estimate` (the delta reaches it and the one-sided test is significant) or `bound`
+  (the one-sided lower bound reaches it). `max_loss` allows a loss of less than a margin: the
+  one-sided lower bound of the change has to be above minus the margin, so a sample too small to
+  show it fails, and the message says how many paired cases would (`cases_needed`, 80% power,
+  only on a failed `max_loss`). The interval is Newcombe's method 10 for the paired difference of
+  two pass rates, at a Bonferroni-split level over the gated metrics and the candidates. See
+  [Release decisions](https://basantbhattarai.com.np/evalproof/guides/release-decisions/).
+- Rules per group. `group_tag_prefix` reads each case's group from its tags, and
+  `max_group_drop` or `max_group_drop_cases` limit a group's drop. `group_rule: significant` (the
+  default) fails a group only when the drop is significant after Holm's correction over every
+  gated group; `estimate` fails on the size of the drop. A group with fewer than
+  `min_group_cases` paired cases is reported and not gated.
+- `evalproof plan freeze` writes the gate, the case ids with their content hashes, the suite and
+  dataset hashes, the time and the git state into one hashed file, and `plan show` prints it.
+  `compare --plan` takes the gate from the plan, refuses a gate flag, and exits 4 when the
+  candidate did not run on the plan's cases or started before the plan was frozen, unless
+  `--allow-late-plan` is given. A plan takes one candidate.
+- `rules`, `groups` and `plan` blocks in `compare --json` (only when the gate uses them), the
+  checks `min_gain: <metric>`, `max_loss: <metric>` and `group: <metric> / <group>` in the gate's
+  JUnit report, and the page [Comparison JSON](https://basantbhattarai.com.np/evalproof/reference/compare-json/).
+- The example `examples/release-decisions` and ADR 0005 record the three decisions it shows.
+
+### Fixed
+
+- `gate.n_boot` now reaches the comparison, for one candidate and for several. It was read from
+  the suite and never passed on, so every bootstrap interval used 5000 resamples. The default is
+  still 5000, so output is unchanged unless the suite sets another value.
+
 ## [1.4.0] — 2026-11-15
 
 ### Added

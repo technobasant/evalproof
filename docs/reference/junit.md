@@ -51,6 +51,9 @@ The report is written when every case errored too, so the errors show in CI. The
 | `max_drop: <metric>` | the significance test on the metric's drop, one per gated metric |
 | `max_new_failures: <metric>` | cases that went from pass to fail, when `max_new_failures` is set |
 | `min_pass_rate: <metric>` | the candidate's pass rate, when `min_pass_rate` is set |
+| `min_gain: <metric>` | the gain the candidate has to show, when the gate sets `min_gain` |
+| `max_loss: <metric>` | the loss the candidate is allowed, when the gate sets `max_loss` |
+| `group: <metric> / <group>` | one group's drop, for each group with enough paired cases, when the gate sets `max_group_drop` or `max_group_drop_cases` |
 | `must_pass` | the cases tagged in `must_pass`, when it is set |
 | `max_p95_latency_ms` | the candidate's p95 latency, when `max_p95_latency_ms` is set |
 | `max_cost_usd` | the candidate's total cost, when `max_cost_usd` is set |
@@ -61,7 +64,7 @@ A check that does not apply is left out: a metric with only continuous scores ha
 * A failed check is a `<failure type="gate check failed">` whose `message` and body are the reason the terminal report prints.
 * A check the gate could not decide is an `<error type="cannot gate">`. These are the causes of exit 4: too few paired cases (`min_cases: <metric>`), a judge that changed (`same_judge`), runs that cannot be compared (`comparable`), and the others [Exit codes](exit-codes.md#exit-4-cannot-gate) lists. When the runs cannot be compared at all the file holds one error testcase, `comparison`.
 * The gate's warnings are lines in the testsuite's `<system-out>`.
-* The testsuite's `<properties>` hold the exit code, the baseline and candidate, and the gate settings.
+* The testsuite's `<properties>` hold the exit code, the baseline and candidate, and the gate settings. The release rules add `gate.min_gain` and `gate.gain_rule` (when `min_gain` is set), `gate.max_loss`, `gate.group_tag_prefix`, `gate.max_group_drop` and `gate.max_group_drop_cases`, and `gate.group_rule` and `gate.min_group_cases` (when `group_tag_prefix` is set). A failed `max_loss` or `min_gain` check is a `<failure>` like any other, and its message has the numbers.
 
 With several candidates each testcase name starts with the candidate's label, as in `steady / max_drop: m`, and the properties are `candidate.1`, `candidate.2` and so on. The file is one testsuite whatever the number of candidates.
 

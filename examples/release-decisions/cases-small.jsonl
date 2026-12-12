@@ -1,0 +1,40 @@
+{"id": "t001", "input": "Exports from our annual licence come out empty.", "reference": "technical", "tags": ["segment:enterprise"]}
+{"id": "t002", "input": "Can I merge two accounts of the reporting module? I am on a trip until Friday.", "reference": "account", "tags": ["segment:enterprise"]}
+{"id": "t003", "input": "Please refund the team workspace, I cancelled it. This is the second time I write.", "reference": "billing", "tags": ["segment:team"]}
+{"id": "t004", "input": "the analytics add-on arrived damaged. Please answer today if you can.", "reference": "shipping", "tags": ["segment:team"]}
+{"id": "t005", "input": "The dashboard in the reporting module is very slow today. Please answer today if you can.", "reference": "technical", "tags": ["segment:free"]}
+{"id": "t006", "input": "Do you have a status page for order 4417? My manager is asking about it.", "reference": "other", "tags": ["segment:enterprise"]}
+{"id": "t007", "input": "The mobile app for our annual licence is not loading my projects. I am on a trip until Friday.", "reference": "technical", "tags": ["segment:enterprise"]}
+{"id": "t008", "input": "Please refund the reporting module, I cancelled it. My manager is asking about it.", "reference": "billing", "tags": ["segment:team"]}
+{"id": "t009", "input": "Please reset the password for the mobile app. Please answer today if you can.", "reference": "account", "tags": ["segment:team"]}
+{"id": "t010", "input": "How do I turn on two-factor sign-in for the desk kit? I am on a trip until Friday.", "reference": "account", "tags": ["segment:free"]}
+{"id": "t011", "input": "I cannot log in to my March order.", "reference": "account", "tags": ["segment:enterprise"]}
+{"id": "t012", "input": "Why did the price of my March order go up? It started on Monday.", "reference": "billing", "tags": ["segment:enterprise"]}
+{"id": "t013", "input": "I need the tracking number for the desk kit. This is the second time I write.", "reference": "shipping", "tags": ["segment:team"]}
+{"id": "t014", "input": "Do you have a partner programme for the mobile app? It started on Monday.", "reference": "other", "tags": ["segment:team"]}
+{"id": "t015", "input": "our annual licence freezes after the last update. My manager is asking about it.", "reference": "technical", "tags": ["segment:free"]}
+{"id": "t016", "input": "I need the tracking number for the analytics add-on. My manager is asking about it.", "reference": "shipping", "tags": ["segment:enterprise"]}
+{"id": "t017", "input": "I want to change the email address on the mobile app. My manager is asking about it.", "reference": "account", "tags": ["segment:enterprise"]}
+{"id": "t018", "input": "Please refund the mobile app, I cancelled it. This is the second time I write.", "reference": "billing", "tags": ["segment:team"]}
+{"id": "t019", "input": "Exports from the analytics add-on come out empty. This is the second time I write.", "reference": "technical", "tags": ["segment:team"]}
+{"id": "t020", "input": "The parcel with the starter bundle was marked as delivered but I never got it. Please answer today if you can.", "reference": "shipping", "tags": ["segment:free"]}
+{"id": "t021", "input": "How do I turn on two-factor sign-in for the reporting module? This is the second time I write.", "reference": "account", "tags": ["segment:enterprise"]}
+{"id": "t022", "input": "The receipt for the starter bundle has the wrong company name. This is the second time I write.", "reference": "billing", "tags": ["segment:enterprise"]}
+{"id": "t023", "input": "The parcel with order 4417 was marked as delivered but I never got it. Please answer today if you can.", "reference": "shipping", "tags": ["segment:team"]}
+{"id": "t024", "input": "I cannot log in to the reporting module. This is the second time I write.", "reference": "account", "tags": ["segment:team"]}
+{"id": "t025", "input": "How do I turn on two-factor sign-in for the starter bundle? My manager is asking about it.", "reference": "account", "tags": ["segment:free"]}
+{"id": "t026", "input": "Can I merge two accounts of our annual licence? I am on a trip until Friday.", "reference": "account", "tags": ["segment:enterprise"]}
+{"id": "t027", "input": "A colleague left, please remove their seat from our annual licence. My manager is asking about it.", "reference": "account", "tags": ["segment:enterprise"]}
+{"id": "t028", "input": "our annual licence crashes when I open the settings page. My manager is asking about it.", "reference": "technical", "tags": ["segment:team"]}
+{"id": "t029", "input": "The parcel with the starter bundle was marked as delivered but I never got it. My manager is asking about it.", "reference": "shipping", "tags": ["segment:team"]}
+{"id": "t030", "input": "The API of our annual licence returns a timeout.", "reference": "technical", "tags": ["segment:free"]}
+{"id": "t031", "input": "the desk kit freezes after the last update. It started on Monday.", "reference": "technical", "tags": ["segment:enterprise"]}
+{"id": "t032", "input": "Do you have a partner programme for the desk kit? My manager is asking about it.", "reference": "other", "tags": ["segment:enterprise"]}
+{"id": "t033", "input": "How do I turn on two-factor sign-in for the Pro plan? I am on a trip until Friday.", "reference": "account", "tags": ["segment:team"]}
+{"id": "t034", "input": "Exports from the reporting module come out empty. I am on a trip until Friday.", "reference": "technical", "tags": ["segment:team"]}
+{"id": "t035", "input": "My username for the starter bundle was typed wrong when I signed up. Please answer today if you can.", "reference": "account", "tags": ["segment:free"]}
+{"id": "t036", "input": "Why did the price of the desk kit go up? Please answer today if you can.", "reference": "billing", "tags": ["segment:enterprise"]}
+{"id": "t037", "input": "I get an error when the starter bundle tries to sync. This is the second time I write.", "reference": "technical", "tags": ["segment:enterprise"]}
+{"id": "t038", "input": "the reporting module freezes after the last update. This is the second time I write.", "reference": "technical", "tags": ["segment:team"]}
+{"id": "t039", "input": "Can I merge two accounts of order 4417? I am on a trip until Friday.", "reference": "account", "tags": ["segment:team"]}
+{"id": "t040", "input": "Can I merge two accounts of our annual licence? Please answer today if you can.", "reference": "account", "tags": ["segment:free"]}

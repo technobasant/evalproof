@@ -1,0 +1,14 @@
+# Scenario 3: a prompt change that helps overall. Does it hurt a segment?
+# Each case carries a tag "segment:<name>". No segment may lose more than 5 points.
+name: release-segments
+dataset: cases.jsonl
+system:
+  target: python:replay:prompt_v1
+scorers:
+  - name: queue
+    type: exact_match
+gate:
+  metric: queue
+  max_drop: 0.02
+  group_tag_prefix: "segment:"
+  max_group_drop: 0.05

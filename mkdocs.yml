@@ -148,6 +148,7 @@ nav:
       - Testing a system in any language: guides/command-target.md
       - Testing a TypeScript or JavaScript system: guides/typescript.md
       - Repeated trials: guides/repeated-trials.md
+      - Release decisions: guides/release-decisions.md
       - Readiness: guides/readiness.md
       - Find what is not tested: guides/find-gaps.md
       - Agent SDK adapters: guides/adapters.md
@@ -162,6 +163,7 @@ nav:
       - Configuration: reference/configuration.md
       - Run file format: reference/run-file.md
       - Exit codes: reference/exit-codes.md
+      - Comparison JSON: reference/compare-json.md
       - JUnit test reports: reference/junit.md
       - Concepts: reference/concepts.md
       - API reference: reference/api.md
@@ -175,6 +177,7 @@ nav:
           - "0002 Local-first providers": adr/0002-local-first-providers.md
           - "0003 Gate on significance, not delta": adr/0003-gate-on-significance-not-delta.md
           - "0004 Agent CLIs as providers": adr/0004-agent-clis-as-providers.md
+          - "0005 Gate on a gain or a loss, per group, rule fixed first": adr/0005-gate-on-gain-or-loss-and-per-group-with-the-rule-fixed-first.md
       - How it relates to other tools: about/related-tools.md
       - Limits: about/limits.md
       - Versioning and support: about/versioning.md

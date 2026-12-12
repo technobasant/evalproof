@@ -19,6 +19,9 @@ evalproof ends with a distinct code for each way a run can finish, so a pipeline
 
 * The gated metric dropped by at least `max_drop` and the p-value is below `alpha`. With several gated metrics the p-value is Holm-adjusted.
 * More cases than `max_new_failures` went from pass to fail.
+* A `min_gain` rule was not met: the gain is below the margin, or (with `gain_rule: estimate`) it is not significant at `alpha`, or (with `gain_rule: bound`) its lower bound is below the margin.
+* A `max_loss` rule was not shown: the one-sided lower bound of the change is not above minus the margin. A sample too small to show it fails, and the message says how many cases would.
+* A group dropped beyond `max_group_drop` or `max_group_drop_cases`, and the drop is significant after Holm's correction (`group_rule: significant`) or any such drop counts (`group_rule: estimate`).
 * An absolute check failed: a pass rate below `min_pass_rate`, or a `must_pass` case that did not pass (in every trial, when the runs repeat each case).
 * `evalproof readiness --require` named a dimension the suite does not cover.
 * `evalproof doctor` found a coding-agent CLI target that is not ready.
@@ -33,6 +36,8 @@ evalproof prints `evalproof: error: <message>` to stderr and exits 2. The causes
 * `evalproof run --cache-only` (or `pairwise --cache-only`) reaching a model call that is not in the cache: the message names the case, and no model was called;
 * a run file written by a newer evalproof (its `format_version` is higher than this evalproof reads): the message names the file and says to upgrade ([Run file format](run-file.md#file-format-version));
 * an unknown `--metric`, `--variant` or `--require` dimension;
+* a gate with `min_gain` and `max_loss` on the same metric, with `max_group_drop` or `max_group_drop_cases` and no `group_tag_prefix`, or a case with two tags that start with the group prefix;
+* `evalproof plan freeze` to a file that exists, on a suite with no gate, or `compare --plan` with a file that is not a plan or was edited since it was written, with more than one candidate, with a gate flag such as `--min-gain`, or with a `--suite` whose gate differs from the plan's; `--allow-late-plan` without `--plan`;
 * `evalproof run` where every case errored, with the first error in the message;
 * `evalproof compare` without `--gate` on two runs that cannot be compared.
 
@@ -51,6 +56,7 @@ The gate could not reach a verdict, and a pass would be wrong. The causes includ
 * `min_pass_rate` on a metric that has only continuous scores, or `aggregate` set to `all` or `any` on one;
 * the judge's target, CLI, isolation or resolved model changed between the runs, unless `allow_judge_change` is set (a new CLI version alone only warns);
 * the runs repeat each case a different number of times;
+* `compare --plan` where the candidate did not run on the plan's cases (the case ids or their content hashes differ) or its run started before the plan was frozen; `--allow-late-plan` lets the gate go on and the report says the rule was not fixed first;
 * the runs were made with different tag filters (`run --tags`, `--exclude-tags`): make both with the same filter, or with none;
 * `evalproof verify` found that the run does not match the suite or the dataset;
 * `evalproof rehash` found that the dataset does not match the run;
