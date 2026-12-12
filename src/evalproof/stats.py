@@ -139,6 +139,20 @@ def mcnemar_exact(b: int, c: int) -> float:
     return min(1.0, 2 * binom_cdf(min(b, c), n))
 
 
+def mcnemar_exact_improvement(b: int, c: int) -> float:
+    """Exact one-sided McNemar test that the candidate is better: the chance, if the two systems
+    were equal, of ``c`` or more of the ``b + c`` discordant pairs going the candidate's way.
+
+    ``b`` and ``c`` are as in ``mcnemar_exact``. With no discordant pair there is nothing to
+    show and the p-value is 1."""
+    if b < 0 or c < 0:
+        raise ValueError("counts must be non-negative")
+    n = b + c
+    if n == 0:
+        return 1.0
+    return binom_cdf(b, n)  # P(X >= c) = P(X <= n - c) = P(X <= b)
+
+
 def min_significant_discordant(alpha: float) -> int:
     """The fewest discordant pairs, all in one direction, that the exact McNemar test calls
     significant: the smallest ``k >= 1`` with ``mcnemar_exact(k, 0) < alpha``.

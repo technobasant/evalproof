@@ -22,8 +22,16 @@ from evalproof._fsutil import safe_filename
 from evalproof._version import __version__
 from evalproof.cache import CachedProvider, ResponseCache, case_scope
 from evalproof.calibration import calibrate
-from evalproof.compare import AGGREGATES, Comparison, ComparisonRefused, compare_runs, run_label
+from evalproof.compare import (
+    AGGREGATES,
+    Comparison,
+    ComparisonRefused,
+    MetricComparison,
+    compare_runs,
+    run_label,
+)
 from evalproof.config import (
+    GAIN_RULES,
     MAX_TRIALS,
     ConfigError,
     GateConfig,
@@ -75,6 +83,7 @@ from evalproof.report import (
     run_markdown,
     to_json,
 )
+from evalproof.rules import gain_p_value
 from evalproof.runner import load_run, run_suite, save_run
 from evalproof.scaffold import (
     CI_MODES,
@@ -313,6 +322,9 @@ def _gate_config(args: argparse.Namespace) -> GateConfig | None:
             "must_pass": args.must_pass,
             "max_new_failures": args.max_new_failures,
             "aggregate": args.aggregate,
+            "min_gain": args.min_gain,
+            "gain_rule": args.gain_rule,
+            "max_loss": args.max_loss,
         }.items()
         if v is not None
     }
@@ -392,20 +404,38 @@ def _compare_matrix(
             entry.label = f"{entry.label} [{Path(entry.path).name}]"
 
     if gate is not None:
-        family: list[tuple[int, str, float]] = []
+        family: list[tuple[int, str, MetricComparison]] = []
         for i, entry in enumerate(entries):
             if entry.comparison is None:
                 continue
             for name in gate.gated:
                 if name in entry.comparison.metrics:
-                    family.append((i, name, entry.comparison.metrics[name].p_value))
-        adjusted = holm([p for _, _, p in family])
+                    family.append((i, name, entry.comparison.metrics[name]))
+        adjusted = holm([mc.p_value for _, _, mc in family])
+        # A required gain tested by its p-value is corrected over the same family, on the
+        # one-sided p-values.
+        gain_adjusted = (
+            holm([gain_p_value(mc) for _, _, mc in family])
+            if gate.min_gains and gate.gain_rule == "estimate"
+            else None
+        )
         for i, entry in enumerate(entries):
             if entry.comparison is None:
                 continue
             mine = {n: adjusted[j] for j, (c, n, _) in enumerate(family) if c == i}
+            mine_gain = (
+                {n: gain_adjusted[j] for j, (c, n, _) in enumerate(family) if c == i}
+                if gain_adjusted is not None
+                else None
+            )
             entry.decision = decide(
-                entry.comparison, gate, entry.run, adjusted=mine, candidates=len(entries)
+                entry.comparison,
+                gate,
+                entry.run,
+                adjusted=mine,
+                adjusted_gain=mine_gain,
+                candidates=len(entries),
+                seed=args.seed,
             )
     _emit(
         matrix_markdown(run_label(baseline), entries, gate, show=args.show, baseline=baseline),
@@ -471,7 +501,7 @@ def cmd_compare(args: argparse.Namespace) -> int:
         )
     except ComparisonRefused as exc:
         return _refused(args, str(exc), baseline, candidate, gate)
-    decision = decide(cmp, gate, candidate) if gate else None
+    decision = decide(cmp, gate, candidate, seed=args.seed) if gate else None
     _emit(
         comparison_markdown(
             cmp,
@@ -1055,6 +1085,25 @@ def build_parser() -> argparse.ArgumentParser:
         type=int,
         help="most cases that may go from pass to fail on a binary gated metric, whatever the "
         "p-value; 0 suits deterministic scorers",
+    )
+    c.add_argument(
+        "--min-gain",
+        type=float,
+        help="the smallest improvement the candidate must show on each gated metric, as a "
+        "fraction (0.10 is 10 points); 0 asks for plain superiority. Not with --max-loss",
+    )
+    c.add_argument(
+        "--gain-rule",
+        choices=GAIN_RULES,
+        help="how --min-gain is shown: estimate (the observed delta reaches it and the "
+        "improvement is significant, default) or bound (the lower confidence bound reaches it)",
+    )
+    c.add_argument(
+        "--max-loss",
+        type=float,
+        help="the largest loss the candidate may have on each gated metric, as a fraction "
+        "(non-inferiority): the lower confidence bound of the delta must be above minus it. "
+        "Not with --min-gain",
     )
     c.add_argument(
         "--allow-judge-change",

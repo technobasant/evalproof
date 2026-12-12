@@ -12,7 +12,7 @@ from typing import Any
 from evalproof.calibration import CalibrationReport, Estimate
 from evalproof.compare import Comparison, MetricComparison, dataset_change_note
 from evalproof.config import GateConfig
-from evalproof.gate import EXIT_CANNOT_GATE, GateDecision
+from evalproof.gate import EXIT_CANNOT_GATE, GateDecision, RuleResult
 from evalproof.models import CaseResult, Run
 from evalproof.stats import percentile, wilson
 from evalproof.trials import (
@@ -61,6 +61,42 @@ def _delta(mc: MetricComparison) -> str:
     if mc.kind in ("binary", "rate"):
         return f"{100 * mc.delta:+.1f} pts [{100 * mc.ci_low:+.1f}, {100 * mc.ci_high:+.1f}]"
     return f"{mc.delta:+.3f} [{mc.ci_low:+.3f}, {mc.ci_high:+.3f}]"
+
+
+def _amount(mc: MetricComparison, x: float) -> str:
+    """A delta, or a margin, in points for a pass rate and as is for a score."""
+    return f"{100 * x:+.1f} pts" if mc.kind in ("binary", "rate") else f"{x:+.3f}"
+
+
+def _rules_table(cmp: Comparison, rules: list[RuleResult]) -> list[str]:
+    """The release rules of the gate: what each required, what was measured, and its verdict."""
+    lines = [
+        "| Rule | Metric | Required | Δ | Evidence | Verdict |",
+        "|---|---|---:|---:|---|---|",
+    ]
+    for r in rules:
+        mc = cmp.metrics[r.metric]
+        if r.rule == "min_gain":
+            required = f"≥ {_amount(mc, r.margin)}"
+            rule = f"min_gain ({r.gain_rule})"
+        else:
+            required = f"loss < {_amount(mc, r.margin).removeprefix('+')}"
+            rule = "max_loss"
+        if r.lower_bound is not None and r.confidence is not None:
+            evidence = (
+                f"lower bound {_amount(mc, r.lower_bound)} "
+                f"(one-sided {100 * r.confidence:.4g}%, {r.method})"
+            )
+        else:
+            evidence = f"one-sided {r.method} p={r.p_value:.4f}" if r.p_value is not None else ""
+            if r.adjusted_p is not None:
+                evidence += f", Holm-adjusted p={r.adjusted_p:.4f}"
+        verdict = "✅ pass" if r.passed else "❌ fail"
+        lines.append(
+            f"| {rule} | {r.metric} | {required} | {_amount(mc, r.delta)} | {evidence} | "
+            f"{verdict} |"
+        )
+    return lines
 
 
 def _examples(
@@ -164,6 +200,8 @@ def comparison_markdown(
         if adjusted:
             row += f" {adjusted[name]:.4f} |" if name in adjusted else " — |"
         lines.append(row)
+    if decision is not None and decision.rules:
+        lines += ["", *_rules_table(cmp, decision.rules)]
     if decision is not None:
         for name, power in decision.power.items():
             lines += ["", f"Power on **{name}**: {power.note}"]
@@ -519,5 +557,19 @@ def calibration_markdown(rep: CalibrationReport) -> str:
     return "\n".join(lines) + "\n"
 
 
+# A field a dataclass keeps for the code that works on it and does not write out.
+_NOT_IN_JSON = frozenset({"case_values"})
+# A field written only once it has something in it, so a feature that is not used adds nothing.
+_OMIT_WHEN_EMPTY = frozenset({"rules"})
+
+
+def _json_fields(items: list[tuple[str, Any]]) -> dict[str, Any]:
+    return {
+        key: value
+        for key, value in items
+        if key not in _NOT_IN_JSON and not (key in _OMIT_WHEN_EMPTY and not value)
+    }
+
+
 def to_json(obj: Any) -> str:
-    return json.dumps(asdict(obj), indent=2, default=str)
+    return json.dumps(asdict(obj, dict_factory=_json_fields), indent=2, default=str)

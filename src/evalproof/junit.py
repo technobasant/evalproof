@@ -210,6 +210,9 @@ def gate_testsuite(
         "gate.min_pass_rate": gate.min_pass_rate,
         "gate.must_pass": ", ".join(gate.must_pass),
         "gate.max_new_failures": gate.max_new_failures,
+        "gate.min_gain": gate.min_gain,
+        "gate.gain_rule": gate.gain_rule if gate.min_gain is not None else None,
+        "gate.max_loss": gate.max_loss,
         "gate.allow_judge_change": "true" if gate.allow_judge_change else None,
     }
     for i, (label, run, _decision) in enumerate(candidates, start=1):

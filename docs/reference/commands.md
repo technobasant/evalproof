@@ -192,6 +192,9 @@ evalproof compare BASELINE CANDIDATE [CANDIDATE ...] [options]
 | `--min-pass-rate` | float | none | lowest candidate pass rate on each gated metric; errored cases count as failures |
 | `--must-pass` | string, repeatable | none | a case tag whose cases must all pass every gated metric; repeat for several |
 | `--max-new-failures` | int | none | most cases that may go from pass to fail on a binary gated metric, whatever the p-value; 0 suits deterministic scorers |
+| `--min-gain` | float | none | the smallest improvement the candidate must show on each gated metric, as a fraction (0.10 is 10 points); 0 asks for plain superiority. Not with `--max-loss` |
+| `--gain-rule` | one of `estimate`, `bound` | none | how `--min-gain` is shown: estimate (the observed delta reaches it and the improvement is significant, default) or bound (the lower confidence bound reaches it); overrides `gate.gain_rule` |
+| `--max-loss` | float | none | the largest loss the candidate may have on each gated metric, as a fraction (non-inferiority): the lower confidence bound of the delta must be above minus it. Not with `--min-gain` |
 | `--allow-judge-change` | flag | off | gate even if the judge (target, CLI, isolation or resolved model) differs between the runs; it is refused otherwise. A new CLI version alone only warns |
 | `--gate` | flag | off | exit non-zero when the gate fails |
 | `--show` | int | `5` | show both outputs for up to N regressed cases of the gated metrics (default 5; 0 hides them) |

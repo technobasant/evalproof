@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import difflib
 import hashlib
+import math
 import re
 import shlex
 import warnings
@@ -178,6 +179,9 @@ class CalibrationConfig(BaseModel):
         return self
 
 
+GAIN_RULES = ("estimate", "bound")
+
+
 class GateConfig(BaseModel):
     """Fail only when a drop is both larger than ``max_drop`` and statistically significant.
 
@@ -213,6 +217,15 @@ class GateConfig(BaseModel):
     # metric: ``mean`` (its pass rate), ``all`` (passed every trial) or ``any`` (at least once).
     # Ignored at one trial per case.
     aggregate: Literal["mean", "all", "any"] = "mean"
+    # Release decisions beyond "no significant drop". ``min_gain`` is the smallest improvement the
+    # candidate must show on a gated metric, as a fraction (a float for every gated metric, or a
+    # dict by metric); ``gain_rule`` says how it is shown: ``estimate`` (the observed delta reaches
+    # it and the improvement is significant) or ``bound`` (the lower confidence bound reaches it).
+    # ``max_loss`` is the largest loss the candidate may have (non-inferiority): the lower
+    # confidence bound of the delta must be above minus it. Neither replaces ``max_drop``.
+    min_gain: float | dict[str, float] | None = None
+    gain_rule: Literal["estimate", "bound"] = "estimate"
+    max_loss: float | dict[str, float] | None = None
 
     @model_validator(mode="after")
     def _check_absolute(self) -> GateConfig:
@@ -232,6 +245,50 @@ class GateConfig(BaseModel):
         # Keep ``gate.metric`` set for code that gates a single scorer.
         self.metric, self.metrics = names[0], names[1:]
         return self
+
+    @model_validator(mode="after")
+    def _check_decision_rules(self) -> GateConfig:
+        for key in ("min_gain", "max_loss"):
+            margins = getattr(self, key)
+            for name, value in margins.items() if isinstance(margins, dict) else [(None, margins)]:
+                if value is not None and not (math.isfinite(value) and value >= 0.0):
+                    raise ValueError(f"{key} must be a fraction of 0 or more, got {value}")
+                if name is not None and name not in self.gated:
+                    raise ValueError(f"{key} {name!r} is not a gated metric")
+        both = [n for n in self.gated if n in self.min_gains and n in self.max_losses]
+        if both:
+            raise ValueError(
+                f"min_gain and max_loss are both set for {', '.join(repr(n) for n in both)}: "
+                "a metric is held to a required gain or to an allowed loss, not both"
+            )
+        if self.has_decision_rules and not 0.0 < self.alpha < 0.5:
+            # The one-sided rules read a two-sided interval at twice the level alpha gives.
+            raise ValueError(
+                f"alpha must be between 0 and 0.5 with min_gain or max_loss, got {self.alpha}"
+            )
+        return self
+
+    @property
+    def min_gains(self) -> dict[str, float]:
+        """The required gain per gated metric that has one."""
+        return self._margins(self.min_gain)
+
+    @property
+    def max_losses(self) -> dict[str, float]:
+        """The allowed loss per gated metric that has one."""
+        return self._margins(self.max_loss)
+
+    def _margins(self, setting: float | dict[str, float] | None) -> dict[str, float]:
+        if setting is None:
+            return {}
+        if isinstance(setting, dict):
+            return {name: setting[name] for name in self.gated if name in setting}
+        return {name: setting for name in self.gated}
+
+    @property
+    def has_decision_rules(self) -> bool:
+        """True when the gate sets a required gain or an allowed loss."""
+        return bool(self.min_gains or self.max_losses)
 
     @property
     def gated(self) -> list[str]:

@@ -29,7 +29,8 @@ from evalproof.compare import Comparison, dataset_change_note
 from evalproof.config import GateConfig
 from evalproof.models import Run
 from evalproof.power import Power, estimate_power
-from evalproof.stats import holm
+from evalproof.rules import cases_for_non_inferiority, gain_p_value, lower_bound
+from evalproof.stats import bonferroni_alpha, holm
 
 EXIT_PASS = 0
 EXIT_REGRESSION = 1
@@ -52,6 +53,30 @@ class GateCheck:
 
 
 @dataclass
+class RuleResult:
+    """What one release rule (``min_gain`` or ``max_loss``) measured on one metric, for machines;
+    the check of the same ``name`` has the sentence. ``lower_bound`` and ``confidence`` (the
+    one-sided level of that bound) are set by ``max_loss`` and by ``min_gain`` with ``bound``;
+    ``p_value`` (one-sided) and ``adjusted_p`` (Holm, when several are tested) by ``min_gain``
+    with ``estimate``. ``cases_needed`` is ``max_loss``'s estimate of the paired cases that would
+    show non-inferiority if the true delta were 0, at 80% power."""
+
+    check: str
+    metric: str
+    rule: str  # "min_gain" | "max_loss"
+    gain_rule: str | None  # "estimate" | "bound" for min_gain, None for max_loss
+    margin: float
+    delta: float
+    passed: bool
+    method: str
+    lower_bound: float | None = None
+    confidence: float | None = None
+    p_value: float | None = None
+    adjusted_p: float | None = None
+    cases_needed: int | None = None
+
+
+@dataclass
 class GateDecision:
     status: str  # "pass" | "warn" | "fail"
     exit_code: int
@@ -65,6 +90,8 @@ class GateDecision:
     # Every check the gate evaluated, in order, passed or not. The failed ones are exactly
     # ``reasons``; a decision that could not be made (exit 4) holds one ``error`` check per reason.
     checks: list[GateCheck] = field(default_factory=list)
+    # What each release rule measured; empty (and left out of the JSON) when the gate sets none.
+    rules: list[RuleResult] = field(default_factory=list)
 
 
 def refusal(message: str, name: str = "comparison") -> GateDecision:
@@ -208,13 +235,158 @@ def absolute_checks(run: Run, gate: GateConfig) -> tuple[list[str], list[str]]:
     return [c.message for c in checks if c.outcome == "fail"], warnings
 
 
+def _percent(level: float) -> str:
+    return f"{100 * level:.4g}%"
+
+
+def release_rules(
+    cmp: Comparison,
+    gate: GateConfig,
+    *,
+    candidates: int,
+    adjusted_gain: dict[str, float] | None,
+    seed: int,
+) -> list[tuple[GateCheck, RuleResult]]:
+    """The ``min_gain`` and ``max_loss`` checks, a pair for each metric that has one.
+
+    The interval rules (``gain_rule: bound`` and ``max_loss``) read a one-sided bound at
+    ``alpha`` divided by every gated metric and every candidate (Bonferroni: an interval has no
+    step-down). ``gain_rule: estimate`` tests the one-sided p-value, Holm-corrected over the same
+    metrics (``adjusted_gain`` carries a matrix comparison's adjustment over its candidates too)."""
+    names = gate.gated
+    alpha_one = bonferroni_alpha(gate.alpha, len(names) * candidates)
+    gains, losses = gate.min_gains, gate.max_losses
+    out: list[tuple[GateCheck, RuleResult]] = []
+
+    adj_gain: dict[str, float] = {}
+    many = len(names) > 1 or adjusted_gain is not None
+    if gains and gate.gain_rule == "estimate":
+        raw = [gain_p_value(cmp.metrics[n]) for n in names]
+        adj = [adjusted_gain[n] for n in names] if adjusted_gain is not None else raw
+        if adjusted_gain is None and many:
+            adj = holm(raw)
+        adj_gain = dict(zip(names, adj, strict=True))
+
+    for name in names:
+        mc = cmp.metrics[name]
+        head = f"{name}: {mc.baseline:.3f} → {mc.candidate:.3f} (Δ {mc.delta:+.3f}"
+        if name in gains:
+            margin = gains[name]
+            check = f"min_gain: {name}"
+            if gate.gain_rule == "estimate":
+                p, p_adj = gain_p_value(mc), adj_gain[name]
+                p_text = f"one-sided {mc.test} p={p:.4f}"
+                if many:
+                    p_text += f", Holm-adjusted p={p_adj:.4f}"
+                reached = mc.delta >= margin - 1e-9
+                significant = p_adj < gate.alpha
+                passed = reached and significant
+                if passed:
+                    text = (
+                        f"{head}, {p_text}); a gain of at least {margin:.3f}, significant at "
+                        f"α={gate.alpha}"
+                    )
+                elif not reached:
+                    text = f"{head}, {p_text}) — below the required gain of {margin:.3f}"
+                else:
+                    text = (
+                        f"{head}, {p_text}) — reaches the required gain of {margin:.3f}, but the "
+                        f"improvement is not significant at α={gate.alpha}"
+                    )
+                result = RuleResult(
+                    check,
+                    name,
+                    "min_gain",
+                    "estimate",
+                    margin,
+                    mc.delta,
+                    passed,
+                    mc.test,
+                    p_value=p,
+                    adjusted_p=p_adj if many else None,
+                )
+            else:
+                bound = lower_bound(mc, alpha_one, n_boot=gate.n_boot, seed=seed)
+                passed = bound.lower >= margin - 1e-9
+                how = (
+                    f"{head}, lower bound {bound.lower:+.3f}, one-sided {_percent(bound.level)} "
+                    f"{bound.method})"
+                )
+                text = (
+                    f"{how}; the lower bound reaches the required gain of {margin:.3f}"
+                    if passed
+                    else f"{how} — the lower bound is below the required gain of {margin:.3f}"
+                )
+                result = RuleResult(
+                    check,
+                    name,
+                    "min_gain",
+                    "bound",
+                    margin,
+                    mc.delta,
+                    passed,
+                    bound.method,
+                    lower_bound=bound.lower,
+                    confidence=bound.level,
+                )
+        elif name in losses:
+            margin = losses[name]
+            check = f"max_loss: {name}"
+            bound = lower_bound(mc, alpha_one, n_boot=gate.n_boot, seed=seed)
+            passed = bound.lower > -margin
+            needed = cases_for_non_inferiority(mc, margin, alpha_one)
+            how = (
+                f"{head}, lower bound {bound.lower:+.3f}, one-sided {_percent(bound.level)} "
+                f"{bound.method})"
+            )
+            if passed:
+                text = f"{how}; above −{margin:.3f}, so no loss of {margin:.3f} or more"
+            else:
+                text = (
+                    f"{how} — not above −{margin:.3f}, so a loss of {margin:.3f} or more is not "
+                    "ruled out"
+                )
+                if mc.delta <= -margin:
+                    text += "; the observed loss is already beyond the margin"
+                elif needed is not None and needed > mc.n_paired:
+                    text += (
+                        f"; the sample is too small to show it: about {needed} paired cases would "
+                        "be needed if the true delta were 0 (80% power, an estimate), and this "
+                        f"comparison has {mc.n_paired}"
+                    )
+                elif needed is not None:
+                    text += (
+                        f"; about {needed} paired cases would show it if the true delta were 0 "
+                        f"(80% power, an estimate), and this comparison has {mc.n_paired}"
+                    )
+            result = RuleResult(
+                check,
+                name,
+                "max_loss",
+                None,
+                margin,
+                mc.delta,
+                passed,
+                bound.method,
+                lower_bound=bound.lower,
+                confidence=bound.level,
+                cases_needed=needed,
+            )
+        else:
+            continue
+        out.append((GateCheck(check, "pass" if passed else "fail", text), result))
+    return out
+
+
 def decide(
     cmp: Comparison,
     gate: GateConfig,
     candidate: Run | None = None,
     *,
     adjusted: dict[str, float] | None = None,
+    adjusted_gain: dict[str, float] | None = None,
     candidates: int = 1,
+    seed: int = 0,
 ) -> GateDecision:
     """Decide the gate. ``candidate`` is the candidate run; the absolute checks
     (``min_pass_rate``, ``must_pass``) need its scores, so a gate that sets one cannot be
@@ -222,7 +394,9 @@ def decide(
 
     A matrix comparison decides each candidate on its own but corrects the p-values for the whole
     set at once: it passes the Holm-adjusted p per gated metric as ``adjusted`` and the number of
-    ``candidates``, which the power estimate divides alpha by as well."""
+    ``candidates``, which the power estimate divides alpha by as well. ``adjusted_gain`` is the
+    same for the one-sided p-values of ``min_gain`` (``gain_rule: estimate``), and ``seed`` is the
+    comparison's, for the bootstrap interval of a continuous metric under a release rule."""
     reasons: list[str] = []
     warnings: list[str] = []
     checks: list[GateCheck] = []
@@ -394,6 +568,14 @@ def decide(
                 f"the {gate.max_drop:.3f} tolerance"
             )
 
+    rules: list[RuleResult] = []
+    if gate.has_decision_rules:
+        for check, result in release_rules(
+            cmp, gate, candidates=candidates, adjusted_gain=adjusted_gain, seed=seed
+        ):
+            record(check)
+            rules.append(result)
+
     if gate.max_new_failures is not None:
         for name in names:
             mc = cmp.metrics[name]
@@ -474,4 +656,5 @@ def decide(
         dict(zip(names, adjusted_ps, strict=True)) if many else {},
         power,
         checks,
+        rules,
     )

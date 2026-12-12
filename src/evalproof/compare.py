@@ -72,6 +72,9 @@ class MetricComparison:
     # differences and the sample variance of the baseline's per-case values (None below 2 cases).
     diff_sd: float | None = None
     baseline_var: float | None = None
+    # ``(case id, baseline value, candidate value)`` of every paired case: what the release rules
+    # compute from (an interval at another level, a split by group). Left out of the JSON.
+    case_values: list[tuple[str, float, float]] = field(default_factory=list, repr=False)
 
 
 @dataclass
@@ -257,6 +260,7 @@ def _compare_single(
             candidate_ci=wilson(int(sum(c)), n, alpha),
             diff_sd=diff_sd,
             baseline_var=base_var,
+            case_values=[(cid, x, y) for (cid, _, _), x, y in zip(pairs, a, c, strict=True)],
         )
 
     a = [float(bs.value) for _, bs, _ in pairs if bs.value is not None]
@@ -281,6 +285,7 @@ def _compare_single(
         undecided=undecided,
         diff_sd=diff_sd,
         baseline_var=base_var,
+        case_values=[(cid, x, y) for (cid, _, _), x, y in zip(pairs, a, c, strict=True)],
     )
 
 
@@ -377,6 +382,7 @@ def _compare_repeated(
         "aggregate": used,
         "diff_sd": diff_sd,
         "baseline_var": base_var,
+        "case_values": [(cid, x, y) for (cid, _, _), x, y in zip(pairs, a, c_vals, strict=True)],
     }
     if binary and used != "mean":
         # all or any: each case passed or failed, so the test is McNemar's

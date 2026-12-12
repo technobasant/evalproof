@@ -249,6 +249,9 @@ The gate fails only when a drop is both larger than `max_drop` and statistically
 | `must_pass` | list of strings | none | case tags: a case with one of them must pass every gated metric |
 | `max_new_failures` | integer | none | the most cases that may go from pass to fail on a pass/fail metric, whatever the p-value; 0 suits deterministic scorers |
 | `aggregate` | string | `mean` | with repeated trials, how a case's trials become one value on a pass/fail metric: `mean`, `all` or `any`; ignored at one trial per case |
+| `min_gain` | number or object | none | the smallest improvement the candidate must show on each gated metric, as a fraction (`0.10` is 10 points); a number applies to every gated metric and an object maps scorer names to margins; `0` asks for plain superiority; not on a metric that also has `max_loss` |
+| `gain_rule` | string | `estimate` | how `min_gain` is shown: `estimate` (the observed delta reaches it and the improvement is significant, Holm-corrected) or `bound` (the lower confidence bound reaches it) |
+| `max_loss` | number or object | none | the largest loss the candidate may have, as a fraction (non-inferiority): the lower confidence bound of the delta must be above minus it, so a sample too small to show it fails; a number or an object, as for `min_gain`; not on a metric that also has `min_gain` |
 
 `min_pass_rate` and `must_pass` are the absolute checks: they need no baseline, and `evalproof run --gate` applies just these. The [exit codes](exit-codes.md) say what each failure returns.
 
@@ -272,6 +275,7 @@ A variant is one way to run the same cases, scorers and gate with another model,
 * `calibration` has exactly one of `labels` and `gold_scorer`.
 * `concurrency` is at least 1, and `trials` is 1 to 100.
 * `gate.min_pass_rate` is between 0 and 1, and `gate.max_new_failures` is at least 0.
+* `gate.min_gain` and `gate.max_loss` are numbers of 0 or more, an object names only gated metrics, no metric has both, and `gate.alpha` is below 0.5 when either is set.
 * A variant's `system` override must produce a valid target.
 
 ## What the suite fingerprint covers
