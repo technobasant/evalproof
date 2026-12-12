@@ -319,3 +319,58 @@ def test_freeze_plan_is_deterministic_for_one_moment(tmp_path: Path) -> None:
     one = freeze_plan(load_config(suite), suite, now=when)
     two = freeze_plan(load_config(suite), suite, now=when)
     assert one.created_at == "2026-01-02T03:04:05+00:00" and one.sha256 == two.sha256
+
+
+def _table(
+    path: Path, system: str, passing: int, *, changed: str | None = None, skip: str = ""
+) -> str:
+    """A results table in the generic long layout, one row per case, as another tool would
+    export it. ``changed`` gives that case other input text and ``skip`` leaves a case out."""
+    rows = [
+        {
+            "id": f"c-{i:03d}",
+            "system": system,
+            "metric": "m",
+            "input": "edited" if f"c-{i:03d}" == changed else f"q{i}",
+            "output": "x",
+            "passed": i < passing,
+        }
+        for i in range(N)
+        if f"c-{i:03d}" != skip
+    ]
+    path.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
+    return str(path)
+
+
+def _import_table(tmp_path: Path, name: str, table: str, system: str) -> str:
+    out = tmp_path / f"{name}.json"
+    argv = ["import", "jsonl", table, "--system", system, "--out", str(out), "--quiet"]
+    assert main(argv) == 0
+    return str(out)
+
+
+def test_a_run_imported_from_a_table_is_matched_on_the_plans_cases_and_its_time_is_not_verifiable(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    plan_path = _freeze(tmp_path)
+    base = _import_table(tmp_path, "base", _table(tmp_path / "a.jsonl", "a", 20), "a")
+    cand = _import_table(tmp_path, "cand", _table(tmp_path / "b.jsonl", "b", 24), "b")
+    out = tmp_path / "out.json"
+    capsys.readouterr()
+    argv = ["compare", base, cand, "--plan", str(plan_path), "--gate", "--json", str(out)]
+    assert main(argv) == EXIT_PASS
+    text = capsys.readouterr().out
+    assert "Rule fixed before the candidate ran: not verifiable" in text
+    assert "run time of an imported run cannot be checked" in text
+    block = json.loads(out.read_text(encoding="utf-8"))["plan"]
+    assert block["rule_fixed_before_candidate"] == "not verifiable"
+    # The same table with one case's input edited is another case, found by its imported hash.
+    edited = _table(tmp_path / "e.jsonl", "b", 24, changed="c-005")
+    cand = _import_table(tmp_path, "edited", edited, "b")
+    assert main(["compare", base, cand, "--plan", str(plan_path), "--gate"]) == EXIT_CANNOT_GATE
+    assert "with other content (`c-005`)" in capsys.readouterr().out
+    # And a case left out of the table is named too.
+    short = _table(tmp_path / "s.jsonl", "b", 24, skip="c-029")
+    cand = _import_table(tmp_path, "short", short, "b")
+    assert main(["compare", base, cand, "--plan", str(plan_path), "--gate"]) == EXIT_CANNOT_GATE
+    assert "1 not in the run (`c-029`)" in capsys.readouterr().out

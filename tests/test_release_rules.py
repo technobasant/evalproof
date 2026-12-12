@@ -717,3 +717,39 @@ def test_n_boot_changes_the_bootstrap_numbers_and_the_default_keeps_them(tmp_pat
     main(["compare", *paths, "--suite", small, "--gate", "--json", str(out["small"])])
     assert out["default"].read_bytes() == out["explicit"].read_bytes()  # 5000 is the default
     assert out["default"].read_bytes() != out["small"].read_bytes()  # 200 resamples differ
+
+
+def test_a_matrix_with_a_bound_rule_shares_the_interval_level_and_gates_each_candidate(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def outcomes(passing: int) -> dict[str, dict[str, bool | float | None]]:
+        return {f"c{i:03d}": {"m": i < passing} for i in range(100)}
+
+    base = _save(tmp_path, "base", make_run(outcomes(50), system="base"))
+    big = _save(tmp_path, "big", make_run(outcomes(80), system="big"))
+    small = _save(tmp_path, "small", make_run(outcomes(58), system="small"))
+    out = tmp_path / "out.json"
+    flags = ["--metric", "m", "--min-cases", "30", "--gate", "--min-gain", "0.10"]
+    flags += ["--gain-rule", "bound", "--json", str(out)]
+    # one metric and two candidates: a family of two, so each bound is one-sided at 1 - 0.05 / 2
+    assert main(["compare", base, big, small, *flags]) == EXIT_REGRESSION
+    capsys.readouterr()
+    payload = json.loads(out.read_text("utf-8"))
+    by_label = {c["label"]: c["gate"] for c in payload["candidates"]}
+    expected = {
+        "big": paired_diff_interval(50, 0, 30, 20, 2 * 0.05 / 2)[0],
+        "small": paired_diff_interval(50, 0, 8, 42, 2 * 0.05 / 2)[0],
+    }
+    for label, gate in by_label.items():
+        (rule,) = gate["rules"]
+        assert rule["rule"] == "min_gain" and rule["gain_rule"] == "bound"
+        assert rule["confidence"] == pytest.approx(1 - 0.05 / 2)
+        assert rule["lower_bound"] == pytest.approx(expected[label])
+    assert by_label["big"]["rules"][0]["passed"] is True
+    assert by_label["small"]["rules"][0]["passed"] is False
+    assert by_label["big"]["status"] == "pass" and by_label["small"]["status"] == "fail"
+    # the same candidate alone is one-sided at 1 - 0.05, a looser bound than inside the matrix
+    assert main(["compare", base, big, *flags]) == EXIT_PASS
+    alone = json.loads(out.read_text("utf-8"))["gate"]["rules"][0]
+    assert alone["confidence"] == pytest.approx(0.95)
+    assert alone["lower_bound"] > by_label["big"]["rules"][0]["lower_bound"]
