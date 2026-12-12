@@ -596,3 +596,79 @@ def test_junit_has_a_testcase_per_rule_and_a_property_for_each_key_that_is_set(
     props = {p.get("name"): p.get("value") for p in root.iter("property")}
     assert not any(k in props for k in ("gate.min_gain", "gate.gain_rule", "gate.max_loss"))
     assert [c.get("name") for c in root.iter("testcase")] == ["max_drop: m"]
+
+
+# --- n_boot reaches the comparison -------------------------------------------------------------
+
+
+def _score_runs(tmp_path: Path) -> tuple[str, str]:
+    rng = np.random.default_rng(5)
+    base = {f"c{i:03d}": {"m": float(v)} for i, v in enumerate(rng.uniform(0.3, 0.9, 60))}
+    cand = {k: {"m": float(v["m"] + rng.normal(0.01, 0.05))} for k, v in base.items()}  # type: ignore[operator]
+    return (
+        _save(tmp_path, "b", make_run(base, system="b")),
+        _save(tmp_path, "c", make_run(cand, system="c")),
+    )
+
+
+def _suite_with(tmp_path: Path, gate: str) -> str:
+    suite = tmp_path / "suite.yaml"
+    suite.write_text(
+        "name: x\ndataset: d.jsonl\nsystem: {target: 'ollama:m'}\n"
+        f"scorers:\n  - {{name: m, type: regex}}\ngate: {{metric: m, {gate}}}\n",
+        "utf-8",
+    )
+    return str(suite)
+
+
+def _n_boot_seen(
+    monkeypatch: pytest.MonkeyPatch, argv: list[str], *, runs: int = 1
+) -> list[int | None]:
+    """The ``n_boot`` the CLI hands to ``compare_runs`` (None: it left the default alone)."""
+    import evalproof.cli as cli
+
+    real = cli.compare_runs
+    seen: list[int | None] = []
+
+    def spy(*args: object, **kwargs: object):
+        seen.append(kwargs.get("n_boot"))  # type: ignore[arg-type]
+        return real(*args, **kwargs)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(cli, "compare_runs", spy)
+    assert main(argv) == EXIT_PASS
+    assert len(seen) == runs
+    return seen
+
+
+def test_the_gate_n_boot_reaches_compare_runs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    paths = _score_runs(tmp_path)
+    custom = _suite_with(tmp_path, "n_boot: 777, max_drop: 0.5")
+    argv = ["compare", *paths, "--suite", custom, "--gate"]
+    assert _n_boot_seen(monkeypatch, argv) == [777]
+    # a matrix comparison passes it to every candidate
+    matrix = ["compare", *paths, paths[1], "--suite", custom, "--gate"]
+    assert _n_boot_seen(monkeypatch, matrix, runs=2) == [777, 777]
+
+
+def test_the_default_n_boot_is_5000_with_a_gate_and_without_one(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    paths = _score_runs(tmp_path)
+    suite = _suite_with(tmp_path, "max_drop: 0.5")
+    assert _n_boot_seen(monkeypatch, ["compare", *paths, "--suite", suite, "--gate"]) == [5000]
+    assert _n_boot_seen(monkeypatch, ["compare", *paths]) == [5000]
+
+
+def test_n_boot_changes_the_bootstrap_numbers_and_the_default_keeps_them(tmp_path: Path) -> None:
+    paths = _score_runs(tmp_path)
+    out = {name: tmp_path / f"{name}.json" for name in ("default", "explicit", "small")}
+    plain = _suite_with(tmp_path, "max_drop: 0.5")
+    main(["compare", *paths, "--suite", plain, "--gate", "--json", str(out["default"])])
+    explicit = _suite_with(tmp_path, "n_boot: 5000, max_drop: 0.5")
+    main(["compare", *paths, "--suite", explicit, "--gate", "--json", str(out["explicit"])])
+    small = _suite_with(tmp_path, "n_boot: 200, max_drop: 0.5")
+    main(["compare", *paths, "--suite", small, "--gate", "--json", str(out["small"])])
+    assert out["default"].read_bytes() == out["explicit"].read_bytes()  # 5000 is the default
+    assert out["default"].read_bytes() != out["small"].read_bytes()  # 200 resamples differ

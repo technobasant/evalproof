@@ -414,6 +414,7 @@ def _compare_matrix(
     gate: GateConfig | None,
     alpha: float,
     aggregate: str,
+    n_boot: int,
 ) -> int:
     """One baseline against several candidates. Each gets its own comparison and decision, and
     Holm's correction runs once over every candidate and every gated metric, so adding a
@@ -423,7 +424,9 @@ def _compare_matrix(
         run = load_run(path)
         label = run_label(run)
         try:
-            cmp = compare_runs(baseline, run, alpha=alpha, seed=args.seed, aggregate=aggregate)
+            cmp = compare_runs(
+                baseline, run, alpha=alpha, n_boot=n_boot, seed=args.seed, aggregate=aggregate
+            )
         except ComparisonRefused as exc:
             if not args.gate:
                 raise ConfigError(f"{path}: {exc}") from exc
@@ -549,8 +552,9 @@ def cmd_compare(args: argparse.Namespace) -> int:
         raise ConfigError("--gate needs a gate: pass --suite with a gate block, or --metric")
     alpha = gate.alpha if gate else (args.alpha or 0.05)
     aggregate = args.aggregate or (gate.aggregate if gate else "mean")
+    n_boot = gate.n_boot if gate else 5000  # compare_runs' own default, with no gate
     if len(candidates) > 1:
-        return _compare_matrix(args, baseline, gate, alpha, aggregate)
+        return _compare_matrix(args, baseline, gate, alpha, aggregate, n_boot)
     candidate = candidates[0]
     plan_info: tuple[list[str], dict[str, Any]] | None = None
     if plan is not None:
@@ -564,7 +568,7 @@ def cmd_compare(args: argparse.Namespace) -> int:
         )
     try:
         cmp: Comparison = compare_runs(
-            baseline, candidate, alpha=alpha, seed=args.seed, aggregate=aggregate
+            baseline, candidate, alpha=alpha, n_boot=n_boot, seed=args.seed, aggregate=aggregate
         )
     except ComparisonRefused as exc:
         return _refused(args, str(exc), baseline, candidate, gate)
