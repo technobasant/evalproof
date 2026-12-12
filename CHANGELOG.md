@@ -4,7 +4,7 @@ All notable changes are listed here. The project follows [Semantic Versioning](h
 
 ## [Unreleased]
 
-## [Unreleased 1.5.0]
+## [1.5.0] — 2026-12-12
 
 ### Added
 
@@ -36,6 +36,22 @@ All notable changes are listed here. The project follows [Semantic Versioning](h
   checks `min_gain: <metric>`, `max_loss: <metric>` and `group: <metric> / <group>` in the gate's
   JUnit report, and the page [Comparison JSON](https://basantbhattarai.com.np/evalproof/reference/compare-json/).
 - The example `examples/release-decisions` and ADR 0005 record the three decisions it shows.
+
+### Changed
+
+- The release-rule and group flags (`--min-gain`, `--gain-rule`, `--max-loss`,
+  `--group-tag-prefix`, `--max-group-drop`, `--max-group-drop-cases`, `--group-rule`,
+  `--min-group-cases`) need a gate. Given with no `--suite` that has a gate block and no
+  `--metric`, `compare` exits 2 and names them instead of ignoring them. `gain_rule` without
+  `min_gain` also exits 2.
+- `plan freeze` records the seed (`--seed`, default 0) inside the hashed plan. `compare --plan`
+  uses it and refuses `--seed`, as it refuses every other gate flag.
+- A plan file with a key the format does not define is refused, so nothing can sit outside its
+  hash.
+- `cases_needed` is null, in the message and in `compare --json`, when the observed loss is
+  already past the `max_loss` margin: more cases would not bring it within the margin.
+- A comparison of one candidate assigns the groups from both runs, as a matrix does. A baseline
+  with two group tags on one case exits 2, and a case that moved group warns.
 
 ### Fixed
 
@@ -972,7 +988,8 @@ First release.
 - Two examples: an offline ticket router (CI's gate contract) and a product support
   assistant judged by a local model, with measurements.
 
-[Unreleased]: https://github.com/technobasant/evalproof/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/technobasant/evalproof/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/technobasant/evalproof/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/technobasant/evalproof/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/technobasant/evalproof/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/technobasant/evalproof/compare/v1.1.0...v1.2.0

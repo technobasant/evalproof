@@ -19,6 +19,7 @@ from typing import Any
 
 import pytest
 
+from evalproof import __version__
 from evalproof.cli import main
 from evalproof.gate import EXIT_CANNOT_GATE, EXIT_PASS, EXIT_REGRESSION, EXIT_USAGE
 
@@ -95,9 +96,17 @@ def test_a_prompt_change_that_gains_enough_passes(step: Step) -> None:
         "  scoring hash  6f8e8d5c85f0090d (judge, scorers and seed)",
         "  dataset       cases.jsonl (hash 00267ba2cf764f80, 300 cases)",
         "  seed          0",
+        "  gate sha256   f3fb702902d49b82f379c0f3676b8e52453d9b3b796e121881b8464aef3db309",
         "  note          release 42: prompt v2 should gain at least 10 points",
     )
     assert "min_gain=0.1, gain_rule=estimate" in out
+    # the time and the plan's own sha256 change with every freeze: the version after the time
+    # is the one this release is, and the guide shows that one
+    created = re.search(r"^  created_at    \S+ \(evalproof (\S+)\)$", out, re.MULTILINE)
+    assert created is not None and created.group(1) == __version__
+    assert re.search(
+        rf"^  created_at    \S+ \(evalproof {re.escape(__version__)}\)$", GUIDE, re.MULTILINE
+    ), f"the guide shows another evalproof version than {__version__}"
     assert (
         step(
             "evalproof run suite-prompt.yaml --system python:replay:prompt_v2 "

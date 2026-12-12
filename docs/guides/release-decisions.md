@@ -76,8 +76,8 @@ evalproof plan freeze suite-prompt.yaml --out plans/prompt.json \
 ```text title="Output"
 froze the gate, 300 case(s) and the suite in plans/prompt.json
 plan plans/prompt.json
-  sha256        e119f054e0ebbd45092c77701303158bc7c669862a66f5a6c968f27d0bfdcb3f (matches the file)
-  created_at    2026-12-12T03:15:11+00:00 (evalproof 1.4.0)
+  sha256        28c1f905e47ed5c0d9b5e9c309b700845fdb9ee090b2c71e801a9d1f24090ce2 (matches the file)
+  created_at    2026-12-12T03:21:20+00:00 (evalproof 1.5.0)
   suite         suite-prompt.yaml
   scoring hash  6f8e8d5c85f0090d (judge, scorers and seed)
   dataset       cases.jsonl (hash 00267ba2cf764f80, 300 cases)
@@ -101,7 +101,7 @@ The second command exits 0:
 ```text
 ## evalproof
 
-- Plan: `plans/prompt.json` (sha256 `e119f054e0ebbd45092c77701303158bc7c669862a66f5a6c968f27d0bfdcb3f`), frozen 2026-12-12T03:15:11+00:00
+- Plan: `plans/prompt.json` (sha256 `28c1f905e47ed5c0d9b5e9c309b700845fdb9ee090b2c71e801a9d1f24090ce2`), frozen 2026-12-12T03:21:20+00:00
 - Plan note: release 42: prompt v2 should gain at least 10 points
 - Rule fixed before the candidate ran: yes
 - Judge, scorers and seed as when the plan was frozen: yes
@@ -157,7 +157,7 @@ The compare exits 1:
 ```text
 ## evalproof
 
-- Plan: `plans/model-small.json` (sha256 `28937bbc4a6911a662c144afa86b1f95acf252b7be2778ecda4ca2c0ca365bdb`), frozen 2026-12-12T03:15:13+00:00
+- Plan: `plans/model-small.json` (sha256 `f085351dc780b291fd88c09f1c4e086e110deb88a67f6dea61eb1c3c425af5f7`), frozen 2026-12-12T03:21:22+00:00
 - Plan note: move to the small model, 5 points of loss allowed
 - Rule fixed before the candidate ran: yes
 - Judge, scorers and seed as when the plan was frozen: yes
@@ -227,7 +227,7 @@ The compare exits 0:
 ```text
 ## evalproof
 
-- Plan: `plans/model.json` (sha256 `fa0ac973dbe6b74fde7c234033d0b5dc63220f8f0a9e21a6f01d77a0f4a959f1`), frozen 2026-12-12T03:15:15+00:00
+- Plan: `plans/model.json` (sha256 `52ceff4cd477f0a10f5df47e5eeae73f17b23a3a6bcc01754d6c716c0cf944fb`), frozen 2026-12-12T03:21:24+00:00
 - Plan note: move to the small model, 5 points of loss allowed
 - Rule fixed before the candidate ran: yes
 - Judge, scorers and seed as when the plan was frozen: yes
@@ -276,7 +276,7 @@ The compare exits 1:
 ```text
 ## evalproof
 
-- Plan: `plans/segments.json` (sha256 `bb2f455975f4efcce2c0d2b6aa4d26c09532320309ed5b2cef2df7d867d62204`), frozen 2026-12-12T03:15:17+00:00
+- Plan: `plans/segments.json` (sha256 `1408a05166c28c46c7f0336ffdf3387ad91edd8db8bca9f1b705b7e54d443ff1`), frozen 2026-12-12T03:21:26+00:00
 - Plan note: release 43: prompt v3, no segment may lose more than 5 points
 - Rule fixed before the candidate ran: yes
 - Judge, scorers and seed as when the plan was frozen: yes
@@ -401,7 +401,7 @@ The compare exits 4, and the gate gives no verdict:
 
 **Gate: ⚠️ cannot gate** (exit 4)
 
-- plan frozen after the candidate run started (run 2026-12-12T03:15:20+00:00, plan 2026-12-12T03:15:22+00:00): the rule was not fixed first; pass --allow-late-plan to gate anyway
+- plan frozen after the candidate run started (run 2026-12-12T03:21:29+00:00, plan 2026-12-12T03:21:30+00:00): the rule was not fixed first; pass --allow-late-plan to gate anyway
 ```
 
 You can override it with `--allow-late-plan`. The gate then decides, and the report says in two places that the rule was not fixed first:
@@ -414,7 +414,7 @@ evalproof compare runs/prompt-v1.json runs/late.json \
 ```text
 ## evalproof
 
-- Plan: `plans/late.json` (sha256 `4cd331ee54c0402eca6c41db67b9ff42605c86c56645c970bb0e3bd7fcc53d6f`), frozen 2026-12-12T03:15:22+00:00
+- Plan: `plans/late.json` (sha256 `e2c2d48a3e5f60a59524e0e106e2ff6b7ddb5344142c882017fc4b6b8c52bdeb`), frozen 2026-12-12T03:21:30+00:00
 - Plan note: frozen after the run
 - Rule fixed before the candidate ran: no (allowed late)
 - Judge, scorers and seed as when the plan was frozen: yes
