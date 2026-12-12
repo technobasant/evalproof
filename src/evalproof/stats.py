@@ -154,6 +154,47 @@ def min_significant_discordant(alpha: float) -> int:
     return k
 
 
+def paired_diff_interval(
+    both: int, b: int, c: int, neither: int, alpha: float = 0.05
+) -> tuple[float, float]:
+    """Two-sided ``1 - alpha`` interval for ``candidate - baseline`` pass rate over paired cases:
+    Newcombe's (1998) method 10, the hybrid score interval.
+
+    ``both`` = both passed, ``b`` = baseline passed and candidate failed, ``c`` = baseline failed
+    and candidate passed, ``neither`` = both failed. The interval is built from the Wilson limits
+    of the two pass rates, joined through their correlation ``phi``, with Newcombe's continuity
+    correction on ``phi``. It is closed-form, never leaves ``[-1, 1]``, and is defined when there
+    are no discordant pairs (it is then symmetric about 0). With no cases at all it is ``(-1, 1)``.
+
+    A one-sided bound at level ``1 - a`` is an end of the interval for ``alpha = 2 * a``.
+    """
+    if min(both, b, c, neither) < 0:
+        raise ValueError("counts must be non-negative")
+    n = both + b + c + neither
+    if n == 0:
+        return (-1.0, 1.0)
+    # Newcombe's cells: e = (pass, pass), f = (candidate pass, baseline fail),
+    # g = (candidate fail, baseline pass), h = (fail, fail); the first classification is the
+    # candidate, so the estimate (f - g) / n is candidate - baseline.
+    e, f, g, h = both, c, b, neither
+    p1, p2 = (e + f) / n, (e + g) / n
+    lo1, hi1 = wilson(e + f, n, alpha)
+    lo2, hi2 = wilson(e + g, n, alpha)
+    root = math.sqrt((e + f) * (g + h) * (e + g) * (f + h))
+    if root == 0:
+        phi = 0.0
+    else:
+        numerator: float = e * h - f * g
+        if numerator > 0:
+            numerator = max(numerator - n / 2, 0.0)
+        phi = numerator / root
+    dl1, du1, dl2, du2 = p1 - lo1, hi1 - p1, p2 - lo2, hi2 - p2
+    down = math.sqrt(max(0.0, dl1 * dl1 - 2 * phi * dl1 * du2 + du2 * du2))
+    up = math.sqrt(max(0.0, du1 * du1 - 2 * phi * du1 * dl2 + dl2 * dl2))
+    estimate = (f - g) / n
+    return (max(-1.0, estimate - down), min(1.0, estimate + up))
+
+
 PERMUTATION_DRAWS = 20_000  # sign draws of the Monte Carlo test
 EXACT_ENUMERATION_MAX = 16  # most nonzero differences that are enumerated (2**16 sign patterns)
 # |S*| >= |S| - tolerance counts as extreme, so ties are not lost to rounding
@@ -260,6 +301,20 @@ def holm(pvalues: Sequence[float]) -> list[float]:
         running = max(running, min(1.0, (m - rank) * pvalues[i]))
         adjusted[i] = running
     return adjusted
+
+
+def bonferroni_alpha(alpha: float, family: int) -> float:
+    """The per-test level ``alpha / family`` that keeps the family-wise error rate at ``alpha``.
+
+    Confidence intervals do not take Holm's step-down (it adjusts p-values), so the interval rules
+    of the gate (``gain_rule: bound`` and ``max_loss``) use this level for every member of the
+    family. A one-sided bound at this level is an end of the two-sided interval at twice it.
+    """
+    if not 0 < alpha < 1:
+        raise ValueError("alpha must be in (0, 1)")
+    if family < 1:
+        raise ValueError("a family has at least one test")
+    return alpha / family
 
 
 def percentile(values: Sequence[float], q: float) -> float:
