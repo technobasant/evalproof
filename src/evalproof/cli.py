@@ -15,6 +15,7 @@ import tempfile
 from collections.abc import Sequence
 from contextlib import ExitStack
 from pathlib import Path
+from typing import Any
 
 from pydantic import ValidationError
 
@@ -67,6 +68,16 @@ from evalproof.hook import DEFAULT_RUN, DEFAULT_SUITE, install_hook, uninstall_h
 from evalproof.importers import DATASET_FORMATS, EPOCHS, FORMATS, import_cases, import_run
 from evalproof.junit import gate_testsuite, run_testsuite, testsuites, write_junit
 from evalproof.models import CaseResult, Run, TagFilter
+from evalproof.plan import (
+    Plan,
+    check_candidate,
+    freeze_plan,
+    load_plan,
+    plan_json,
+    plan_lines,
+    plan_text,
+    write_plan,
+)
 from evalproof.providers import ProviderError, make_provider
 from evalproof.providers.base import close_resource
 from evalproof.readiness import (
@@ -526,7 +537,14 @@ def cmd_compare(args: argparse.Namespace) -> int:
                 f"--metric {name!r} is not a scorer in either run; "
                 f"available: {', '.join(known) or 'none'}"
             )
-    gate = _gate_config(args)
+    plan = None
+    if args.plan:
+        plan = _plan_for_compare(args, len(candidates))
+        gate: GateConfig | None = GateConfig.model_validate(plan.gate)
+    else:
+        if args.allow_late_plan:
+            raise ConfigError("--allow-late-plan needs --plan")
+        gate = _gate_config(args)
     if args.gate and gate is None:
         raise ConfigError("--gate needs a gate: pass --suite with a gate block, or --metric")
     alpha = gate.alpha if gate else (args.alpha or 0.05)
@@ -534,6 +552,16 @@ def cmd_compare(args: argparse.Namespace) -> int:
     if len(candidates) > 1:
         return _compare_matrix(args, baseline, gate, alpha, aggregate)
     candidate = candidates[0]
+    plan_info: tuple[list[str], dict[str, Any]] | None = None
+    if plan is not None:
+        check = check_candidate(plan, candidate, allow_late=args.allow_late_plan)
+        if check.problem is not None:
+            return _refused(args, check.problem, baseline, candidate, gate)
+        imported = "imported_from" in candidate.info.environment
+        plan_info = (
+            plan_lines(args.plan, plan, check, imported),
+            plan_json(args.plan, plan, check),
+        )
     try:
         cmp: Comparison = compare_runs(
             baseline, candidate, alpha=alpha, seed=args.seed, aggregate=aggregate
@@ -541,20 +569,24 @@ def cmd_compare(args: argparse.Namespace) -> int:
     except ComparisonRefused as exc:
         return _refused(args, str(exc), baseline, candidate, gate)
     decision = decide(cmp, gate, candidate, seed=args.seed) if gate else None
-    _emit(
-        comparison_markdown(
-            cmp,
-            decision,
-            gate.gated if gate else None,
-            runs=(baseline, candidate),
-            show=args.show,
-        ),
-        args.markdown,
+    report = comparison_markdown(
+        cmp,
+        decision,
+        gate.gated if gate else None,
+        runs=(baseline, candidate),
+        show=args.show,
     )
+    if plan_info is not None:
+        report = report.replace(
+            "## evalproof\n\n", "## evalproof\n\n" + "\n".join(plan_info[0]) + "\n\n", 1
+        )
+    _emit(report, args.markdown)
     if args.json:
-        payload = {"comparison": json.loads(to_json(cmp))}
+        payload: dict[str, Any] = {"comparison": json.loads(to_json(cmp))}
         if decision:
             payload["gate"] = json.loads(to_json(decision))
+        if plan_info is not None:
+            payload["plan"] = plan_info[1]
         Path(args.json).write_text(json.dumps(payload, indent=2), encoding="utf-8", newline="\n")
     if args.gate and decision is not None:
         if gate is not None:
@@ -566,6 +598,48 @@ def cmd_compare(args: argparse.Namespace) -> int:
                 decision.exit_code,
             )
         return decision.exit_code
+    return EXIT_PASS
+
+
+# The compare flags that are gate settings: with --plan the plan fixes them.
+_GATE_FLAGS = (
+    "metric", "max_drop", "alpha", "min_cases", "max_p95_ms", "max_cost", "allow_judge_change",
+    "min_pass_rate", "must_pass", "max_new_failures", "aggregate", "min_gain", "gain_rule",
+    "max_loss", "group_tag_prefix", "max_group_drop", "max_group_drop_cases", "group_rule",
+    "min_group_cases",
+)  # fmt: skip
+
+
+def _plan_for_compare(args: argparse.Namespace, n_candidates: int) -> Plan:
+    """Read ``--plan`` and refuse every way of changing the rule at decision time."""
+    if not args.gate:
+        raise ConfigError("--plan needs --gate: the plan holds the gate to apply")
+    if n_candidates > 1:
+        raise ConfigError("--plan takes one candidate run")
+    given = [f"--{n.replace('_', '-')}" for n in _GATE_FLAGS if getattr(args, n) is not None]
+    if given:
+        raise ConfigError(
+            f"{', '.join(given)} cannot be used with --plan: the gate settings come from the plan"
+        )
+    plan = load_plan(args.plan)
+    if args.suite and load_config(args.suite).gate != GateConfig.model_validate(plan.gate):
+        raise ConfigError(
+            f"the gate in {args.suite} differs from the one frozen in {args.plan}: the rule "
+            "cannot change at decision time; freeze a new plan to change it"
+        )
+    return plan
+
+
+def cmd_plan_freeze(args: argparse.Namespace) -> int:
+    plan = freeze_plan(load_config(args.suite), args.suite, dataset=args.dataset, note=args.note)
+    write_plan(plan, args.out)
+    sys.stderr.write(f"froze the gate, {len(plan.cases)} case(s) and the suite in {args.out}\n")
+    sys.stdout.write(plan_text(args.out, plan))
+    return EXIT_PASS
+
+
+def cmd_plan_show(args: argparse.Namespace) -> int:
+    sys.stdout.write(plan_text(args.plan, load_plan(args.plan)))
     return EXIT_PASS
 
 
@@ -1092,6 +1166,16 @@ def build_parser() -> argparse.ArgumentParser:
     c.add_argument("candidate", nargs="+", help="one run, or several for a matrix comparison")
     c.add_argument("--suite", help="take gate settings from this suite")
     c.add_argument(
+        "--plan",
+        metavar="PLAN",
+        help="gate with the rule frozen by `evalproof plan freeze`; no gate flag may be given",
+    )
+    c.add_argument(
+        "--allow-late-plan",
+        action="store_true",
+        help="with --plan, gate a candidate that ran before the plan was frozen, and say so",
+    )
+    c.add_argument(
         "--metric",
         action="append",
         help="scorer to gate on; repeat to gate several (Holm-corrected)",
@@ -1305,6 +1389,31 @@ def build_parser() -> argparse.ArgumentParser:
         help="exit 1 unless these dimensions are covered (comma-separated; may repeat)",
     )
     rd.set_defaults(func=cmd_readiness)
+
+    pl = sub.add_parser(
+        "plan",
+        help="freeze the gate before the candidate runs, and show a frozen plan",
+        description="freeze writes the suite's gate settings, the suite and dataset hashes, the "
+        "case list and the git commit to a file with its own sha256; `compare --plan` then gates "
+        "with exactly that rule and refuses a candidate that ran earlier or on other cases. show "
+        "prints a plan and checks its sha256. Makes no model call. Exit 0, or 2 for a usage "
+        "error (no gate in the suite, a plan file that already exists or was edited).",
+    )
+    pl_sub = pl.add_subparsers(dest="action", required=True)
+    pf = pl_sub.add_parser("freeze", help="write the plan file")
+    pf.add_argument("suite", metavar="SUITE", help="the suite whose gate to freeze")
+    pf.add_argument("--out", required=True, metavar="PLAN", help="the plan file to write")
+    pf.add_argument(
+        "--dataset",
+        metavar="PATH",
+        help="freeze the cases of this file (any JSONL the importers read) instead of the "
+        "suite's dataset",
+    )
+    pf.add_argument("--note", help="a line to keep with the plan, such as the release it is for")
+    pf.set_defaults(func=cmd_plan_freeze)
+    ps = pl_sub.add_parser("show", help="print a plan and check its sha256")
+    ps.add_argument("plan", metavar="PLAN", help="the plan file")
+    ps.set_defaults(func=cmd_plan_show)
 
     hk = sub.add_parser(
         "hook",

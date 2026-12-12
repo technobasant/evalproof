@@ -1,0 +1,304 @@
+"""A decision rule fixed before the candidate runs: ``evalproof plan freeze | show`` and
+``compare --plan``.
+
+``freeze`` writes the gate settings, the suite and dataset fingerprints and the case list to a
+file that carries its own sha256, so the rule cannot be edited unnoticed. ``compare --plan`` reads
+the gate from that file, and refuses a candidate that ran before the plan existed or on other
+cases than the plan froze. Nothing here makes a model call.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import subprocess
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+from pydantic import BaseModel, ValidationError
+
+from evalproof._version import __version__
+from evalproof.config import SuiteConfig, suite_fingerprint
+from evalproof.dataset import DatasetError, canonical_json, content_hash, load_dataset
+from evalproof.dataset import dataset_hash as hash_dataset
+from evalproof.importers import import_cases
+from evalproof.importers._common import imported_case_hash
+from evalproof.models import Case, Run
+
+PLAN_FORMAT_VERSION = 1
+
+FIXED_YES = "yes"
+FIXED_LATE = "no (allowed late)"
+FIXED_UNKNOWN = "not verifiable"
+LATE_NOTE = "plan frozen after the candidate run started"
+
+SHOW_IDS = 5
+
+
+class PlanError(ValueError):
+    """A plan that cannot be written or trusted: a usage error (exit 2)."""
+
+
+class PlanCase(BaseModel):
+    id: str
+    content_hash: str
+    # The hash an importer gives the case (ids and inputs as recorded), which is what an
+    # imported run carries; a run made by evalproof carries ``content_hash``.
+    imported_hash: str
+
+
+class GitState(BaseModel):
+    commit: str
+    dirty: bool
+
+
+class Plan(BaseModel):
+    format_version: int = PLAN_FORMAT_VERSION
+    created_at: str
+    evalproof_version: str
+    gate: dict[str, Any]
+    gate_sha256: str
+    suite: str
+    suite_hash: str
+    dataset_path: str
+    dataset_hash: str
+    cases: list[PlanCase]
+    git: GitState | None = None
+    note: str | None = None
+    sha256: str = ""
+
+
+def _sha256(obj: Any) -> str:
+    return hashlib.sha256(canonical_json(obj).encode()).hexdigest()
+
+
+def _digest(plan: Plan) -> str:
+    """The sha256 over every field but ``sha256`` itself."""
+    return _sha256(plan.model_dump(mode="json", exclude={"sha256"}, exclude_none=True))
+
+
+def _git(directory: Path, *args: str) -> str:
+    done = subprocess.run(
+        ["git", "-C", str(directory), *args],
+        capture_output=True,
+        text=True,
+        timeout=10,
+        check=True,
+    )
+    return done.stdout.strip()
+
+
+def git_state(directory: Path) -> GitState | None:
+    """The commit and whether the working tree has changes (untracked files count), or None
+    outside git or without a git binary: a plan is never refused for that."""
+    try:
+        commit = _git(directory, "rev-parse", "HEAD")
+        dirty = bool(_git(directory, "status", "--porcelain"))
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return GitState(commit=commit, dirty=dirty)
+
+
+def _read_cases(path: Path, *, any_format: bool) -> list[Case]:
+    try:
+        return load_dataset(path)
+    except DatasetError:
+        if not any_format:
+            raise
+    return import_cases("auto", path).cases
+
+
+def freeze_plan(
+    cfg: SuiteConfig,
+    suite_path: str | Path,
+    *,
+    dataset: str | Path | None = None,
+    note: str | None = None,
+    now: datetime | None = None,
+) -> Plan:
+    """The plan for ``cfg``: its gate, fingerprints and cases as they are now."""
+    if cfg.gate is None:
+        raise PlanError(f"{suite_path} has no gate block: there is no rule to freeze")
+    data_path = Path(dataset) if dataset else cfg.resolve(cfg.dataset)
+    cases = sorted(_read_cases(data_path, any_format=dataset is not None), key=lambda c: c.id)
+    gate = cfg.gate.model_dump(mode="json")
+    plan = Plan(
+        created_at=(now or datetime.now(UTC)).isoformat(timespec="seconds"),
+        evalproof_version=__version__,
+        gate=gate,
+        gate_sha256=_sha256(gate),
+        suite=str(suite_path),
+        suite_hash=suite_fingerprint(cfg),
+        dataset_path=str(data_path),
+        dataset_hash=hash_dataset(cases),
+        cases=[
+            PlanCase(
+                id=c.id,
+                content_hash=content_hash(c),
+                imported_hash=imported_case_hash(c.id, c.input),
+            )
+            for c in cases
+        ],
+        git=git_state(Path(cfg.base_dir)),
+        note=note,
+    )
+    plan.sha256 = _digest(plan)
+    return plan
+
+
+def write_plan(plan: Plan, path: str | Path) -> None:
+    """Write ``plan`` as JSON; an existing file is never overwritten, since a frozen rule that
+    can be replaced in place is not frozen."""
+    target = Path(path)
+    if target.exists():
+        raise PlanError(f"{target} already exists: a plan is frozen once; write a new file")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    text = json.dumps(plan.model_dump(mode="json", exclude_none=True), indent=2)
+    target.write_text(text + "\n", encoding="utf-8", newline="\n")
+
+
+def load_plan(path: str | Path) -> Plan:
+    """Read a plan and check its own sha256; a file edited since it was frozen is refused."""
+    target = Path(path)
+    if not target.exists():
+        raise FileNotFoundError(f"plan not found: {target}")
+    try:
+        data = json.loads(target.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise PlanError(f"{target} is not a plan file: {exc}") from exc
+    version = data.get("format_version") if isinstance(data, dict) else None
+    if version != PLAN_FORMAT_VERSION:
+        raise PlanError(
+            f"{target} has plan format_version {version!r}; this evalproof reads "
+            f"{PLAN_FORMAT_VERSION}"
+        )
+    try:
+        plan = Plan.model_validate(data)
+    except ValidationError as exc:
+        raise PlanError(f"{target} is not a valid plan: {exc.error_count()} problem(s)") from exc
+    if _sha256(plan.gate) != plan.gate_sha256 or _digest(plan) != plan.sha256:
+        raise PlanError(f"{target} was edited after it was frozen: its sha256 does not match")
+    return plan
+
+
+@dataclass
+class PlanCheck:
+    """``problem`` is why the candidate cannot be gated by the plan (exit 4), or None."""
+
+    problem: str | None
+    fixed_first: str
+    late_note: str | None = None
+
+
+def _some(ids: list[str]) -> str:
+    shown = ", ".join(f"`{i}`" for i in ids[:SHOW_IDS])
+    return shown + (f" and {len(ids) - SHOW_IDS} more" if len(ids) > SHOW_IDS else "")
+
+
+def _parse_time(text: str) -> datetime | None:
+    try:
+        when = datetime.fromisoformat(text)
+    except ValueError:
+        return None
+    return when if when.tzinfo else when.replace(tzinfo=UTC)
+
+
+def check_candidate(plan: Plan, run: Run, *, allow_late: bool = False) -> PlanCheck:
+    """Is ``run`` the plan's run: the same cases, started after the plan was frozen?"""
+    imported = "imported_from" in run.info.environment
+    want = {c.id: (c.imported_hash if imported else c.content_hash) for c in plan.cases}
+    got = {
+        r.case_id: (r.case_hash if imported else (r.content_hash or r.case_hash))
+        for r in run.by_id().values()
+    }
+    missing = sorted(set(want) - set(got))
+    extra = sorted(set(got) - set(want))
+    changed = sorted(i for i in set(want) & set(got) if want[i] != got[i])
+    if missing or extra or changed:
+        parts = [
+            f"{len(ids)} {what} ({_some(ids)})"
+            for ids, what in (
+                (missing, "not in the run"),
+                (extra, "not in the plan"),
+                (changed, "with other content"),
+            )
+            if ids
+        ]
+        return PlanCheck(
+            f"the candidate's cases are not the plan's cases: {'; '.join(parts)}", FIXED_UNKNOWN
+        )
+    if imported:
+        # An imported run's started_at is the day it was imported, not the day it ran.
+        return PlanCheck(None, FIXED_UNKNOWN)
+    started, frozen = _parse_time(run.info.started_at), _parse_time(plan.created_at)
+    if started is None or frozen is None:
+        return PlanCheck(None, FIXED_UNKNOWN)
+    if started >= frozen:
+        return PlanCheck(None, FIXED_YES)
+    if allow_late:
+        return PlanCheck(None, FIXED_LATE, LATE_NOTE)
+    return PlanCheck(
+        f"{LATE_NOTE} (run {run.info.started_at}, plan {plan.created_at}): the rule was not fixed "
+        "first; pass --allow-late-plan to gate anyway",
+        FIXED_UNKNOWN,
+    )
+
+
+def plan_lines(path: str | Path, plan: Plan, check: PlanCheck, imported: bool) -> list[str]:
+    """The report header for a comparison gated by ``plan``."""
+    lines = [
+        f"- Plan: `{path}` (sha256 `{plan.sha256}`), frozen {plan.created_at}",
+    ]
+    if plan.note:
+        lines.append(f"- Plan note: {plan.note}")
+    if plan.git is not None:
+        lines.append(
+            f"- Plan git commit: `{plan.git.commit}`"
+            + (" (uncommitted changes)" if plan.git.dirty else "")
+        )
+    lines.append(f"- Rule fixed before the candidate ran: {check.fixed_first}")
+    if imported:
+        lines.append("- The run time of an imported run cannot be checked")
+    if check.late_note:
+        lines.append(f"- ⚠️ {check.late_note}")
+    return lines
+
+
+def plan_json(path: str | Path, plan: Plan, check: PlanCheck) -> dict[str, Any]:
+    out: dict[str, Any] = {
+        "file": str(path),
+        "sha256": plan.sha256,
+        "created_at": plan.created_at,
+        "note": plan.note,
+        "git_commit": plan.git.commit if plan.git else None,
+        "git_dirty": plan.git.dirty if plan.git else None,
+        "rule_fixed_before_candidate": check.fixed_first,
+    }
+    if check.late_note:
+        out["late_note"] = check.late_note
+    return out
+
+
+def plan_text(path: str | Path, plan: Plan) -> str:
+    """``evalproof plan show``: what the plan fixes, in a few lines."""
+    gate = plan.gate
+    rules = ", ".join(f"{k}={v}" for k, v in gate.items() if v not in (None, [], {}))
+    lines = [
+        f"plan {path}",
+        f"  sha256        {plan.sha256} (matches the file)",
+        f"  created_at    {plan.created_at} (evalproof {plan.evalproof_version})",
+        f"  suite         {plan.suite} (hash {plan.suite_hash})",
+        f"  dataset       {plan.dataset_path} (hash {plan.dataset_hash}, {len(plan.cases)} cases)",
+        f"  gate sha256   {plan.gate_sha256}",
+        f"  gate          {rules}",
+    ]
+    if plan.git is not None:
+        lines.append(
+            f"  git           {plan.git.commit}"
+            + (" (uncommitted changes)" if plan.git.dirty else "")
+        )
+    if plan.note:
+        lines.append(f"  note          {plan.note}")
+    return "\n".join(lines) + "\n"
