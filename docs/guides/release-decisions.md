@@ -10,7 +10,7 @@ This page is for anyone who has run the [quickstart](../getting-started/quicksta
 
 ## The example
 
-The files are in [`examples/release-decisions`](https://github.com/technobasant/evalproof/tree/main/examples/release-decisions). The data is synthetic: 300 support tickets, each with the queue it belongs in, and five systems that answer them (`prompt_v1`, `prompt_v2`, `prompt_v3`, `large`, `small`).
+The files are in [`examples/release-decisions`](https://github.com/technobasant/evalproof/tree/main/examples/release-decisions). The data is generated: 300 support tickets, each with the queue it belongs in, and five systems that answer them (`prompt_v1`, `prompt_v2`, `prompt_v3`, `large`, `small`).
 
 | File | What it is |
 |---|---|

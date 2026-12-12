@@ -1,6 +1,6 @@
 """Writes cases.jsonl, cases-small.jsonl and answers.json for the release-decisions example.
 
-Everything here is synthetic. The tickets are built from templates, and each "system" is a column
+Everything here is generated. The tickets are built from templates, and each "system" is a column
 of recorded answers made up to show one release decision: how many cases it gets wrong, and which
 ones, is set below. No model produced any of it. Run it to rebuild the three files:
 
