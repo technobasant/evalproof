@@ -182,7 +182,7 @@ evalproof compare BASELINE CANDIDATE [CANDIDATE ...] [options]
 | Flag | Type | Default | What it does |
 |---|---|---|---|
 | `--suite` | string | none | take gate settings from this suite |
-| `--plan` | string | none | gate with the rule frozen by [`evalproof plan freeze`](#evalproof-plan); the gate settings come from the plan, so any gate flag, or a `--suite` whose gate differs, is a usage error (exit 2). Needs `--gate` and one candidate; exits 4 when the candidate's cases are not the plan's or when it ran before the plan was frozen |
+| `--plan` | string | none | gate with the rule frozen by [`evalproof plan freeze`](#evalproof-plan); the gate settings and the seed come from the plan, so any gate flag, `--seed`, or a `--suite` whose gate differs, is a usage error (exit 2). Needs `--gate` and one candidate; exits 4 when the candidate's cases are not the plan's or when it ran before the plan was frozen |
 | `--allow-late-plan` | flag | off | with `--plan`, gate a candidate that started before the plan was frozen; the report and JSON say "plan frozen after the candidate run started" |
 | `--metric` | string, repeatable | none | scorer to gate on; repeat to gate several (Holm-corrected) |
 | `--max-drop` | float | none | largest drop in the gated metric the gate tolerates (default: the suite's `gate.max_drop`, else 0.02) |
@@ -205,7 +205,7 @@ evalproof compare BASELINE CANDIDATE [CANDIDATE ...] [options]
 | `--allow-judge-change` | flag | off | gate even if the judge (target, CLI, isolation or resolved model) differs between the runs; it is refused otherwise. A new CLI version alone only warns |
 | `--gate` | flag | off | exit non-zero when the gate fails |
 | `--show` | int | `5` | show both outputs for up to N regressed cases of the gated metrics (default 5; 0 hides them) |
-| `--seed` | int | `0` | seed of the bootstrap and the sign-flip test |
+| `--seed` | int | `0` | seed of the bootstrap and the sign-flip test; refused with `--plan`, which carries its own |
 | `--markdown` | string | none | also append the report to this file (for example `$GITHUB_STEP_SUMMARY`) |
 | `--json` | string | none | write the comparison as JSON to this file |
 | `--junit` | string | none | write a [JUnit XML report](junit.md) of the gate's checks to this file, whatever the verdict; one testcase per check. It needs `--gate`: without it the command exits 2 |
@@ -369,12 +369,12 @@ Exit 0, or 1 when a `--require`d dimension is not covered, 2 for a usage error.
 
 ## evalproof plan
 
-Fixes the decision rule before the candidate runs. `freeze` writes the suite's `gate` settings as canonical JSON with their sha256, the suite hash, the dataset hash, every case id with its content hash, the evalproof version, the UTC time, the git commit and a dirty flag of the repository holding the suite (left out outside git; never an error), an optional note, and the plan's own sha256 over all of that. `show` prints a plan and checks that sha256. Neither makes a model call. `freeze` never overwrites a file: a rule that can be replaced in place is not frozen.
+Fixes the decision rule before the candidate runs. `freeze` writes the suite's `gate` settings as canonical JSON with their sha256, the seed of the comparison (`--seed`, default `0`, the one `compare` uses), the suite hash, the dataset hash, every case id with its content hash, the evalproof version, the UTC time, the git commit and a dirty flag of the repository holding the suite (left out outside git; never an error), an optional note, and the plan's own sha256 over all of that. `show` prints a plan and checks that sha256. Neither makes a model call. `freeze` never overwrites a file: a rule that can be replaced in place is not frozen.
 
-`evalproof compare BASELINE CANDIDATE --plan PLAN --gate` then takes the gate from the plan, refuses a candidate whose cases are not the plan's cases (exit 4), and refuses a candidate that started before the plan was frozen (exit 4) unless `--allow-late-plan`. The report header names the plan file, its sha256, its time, note and git commit, and whether the rule was fixed before the candidate ran: `yes`, `no (allowed late)` or `not verifiable` (an imported run, whose start time is the day it was imported).
+`evalproof compare BASELINE CANDIDATE --plan PLAN --gate` then takes the gate and the seed from the plan, refuses a candidate whose cases are not the plan's cases (exit 4), and refuses a candidate that started before the plan was frozen (exit 4) unless `--allow-late-plan`. The report header names the plan file, its sha256, its time, note and git commit, and whether the rule was fixed before the candidate ran: `yes`, `no (allowed late)` or `not verifiable` (an imported run, whose start time is the day it was imported).
 
 ```bash title="Terminal"
-evalproof plan freeze SUITE --out PLAN [--dataset PATH] [--note TEXT]
+evalproof plan freeze SUITE --out PLAN [--dataset PATH] [--note TEXT] [--seed N]
 evalproof plan show PLAN
 ```
 
@@ -389,6 +389,7 @@ evalproof plan show PLAN
 | `--out` | string | none (required) | `freeze`: the plan file to write; it must not exist |
 | `--dataset` | string | the suite's dataset | `freeze`: freeze the cases of this file instead; any JSONL the importers read |
 | `--note` | string | none | `freeze`: a line kept with the plan, such as the release it is for |
+| `--seed` | int | `0` | `freeze`: the seed of the bootstrap and sign-flip draws, kept in the plan; `compare --plan` uses it and refuses `--seed` |
 
 ```bash title="Example"
 evalproof plan freeze evals/suite.yaml --out plans/release-42.json --note "release 42"

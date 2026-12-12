@@ -436,7 +436,9 @@ def test_max_loss_fails_when_the_observed_loss_is_already_beyond_the_margin() ->
     assert check.outcome == "fail"
     assert "the observed loss is already beyond the margin" in check.message
     assert "too small" not in check.message
-    assert decision.rules[0].cases_needed is not None  # a failed rule carries the estimate
+    # more cases would not change that verdict: the text gives no estimate, nor does the JSON
+    assert decision.rules[0].cases_needed is None
+    assert json.loads(to_json(decision))["rules"][0]["cases_needed"] is None
 
 
 def test_max_loss_zero_asks_for_a_lower_bound_above_zero() -> None:
@@ -526,6 +528,49 @@ def test_the_cli_flags_set_the_rules(tmp_path: Path, capsys: pytest.CaptureFixtu
     assert main([*argv, "--min-gain", "0.10", "--gain-rule", "bound"]) == EXIT_PASS
     assert main([*argv, "--max-loss", "0.05"]) == EXIT_PASS
     assert main([*argv, "--max-loss", "0"]) == EXIT_PASS
+
+
+def test_a_gain_rule_without_a_min_gain_is_a_config_error(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    base, cand = _pair(40, 2, 24, 34)
+    paths = (_save(tmp_path, "b", base), _save(tmp_path, "c", cand))
+    argv = ["compare", *paths, "--metric", "m", "--min-cases", "30", "--gate"]
+    assert main([*argv, "--gain-rule", "bound"]) == 2
+    assert "gain_rule needs min_gain" in capsys.readouterr().err
+    assert main([*argv, "--gain-rule", "bound", "--max-loss", "0.05"]) == 2  # a loss rule is not it
+    capsys.readouterr()
+    assert main([*argv, "--gain-rule", "bound", "--min-gain", "0.1"]) == EXIT_PASS
+    suite = tmp_path / "suite.yaml"
+    head = (
+        "name: x\ndataset: d.jsonl\nsystem: {target: 'ollama:m'}\n"
+        "scorers:\n  - {name: m, type: regex}\n"
+    )
+    suite.write_text(head + "gate: {metric: m, min_cases: 30, gain_rule: bound}\n", "utf-8")
+    assert main(["compare", *paths, "--suite", str(suite), "--gate"]) == 2
+    assert "gain_rule needs min_gain" in capsys.readouterr().err
+    # a suite with min_gain and no gain_rule is fine, and a flag may then add the rule
+    suite.write_text(head + "gate: {metric: m, min_cases: 30, min_gain: 0.1}\n", "utf-8")
+    assert main(["compare", *paths, "--suite", str(suite), "--gate"]) == EXIT_PASS
+    assert main(["compare", *paths, "--suite", str(suite), "--gate", "--gain-rule", "bound"]) == (
+        EXIT_PASS
+    )
+    # a suite gate with no gain_rule, and a flag that sets no min_gain, stays valid
+    suite.write_text(head + "gate: {metric: m, min_cases: 30}\n", "utf-8")
+    assert main(["compare", *paths, "--suite", str(suite), "--gate", "--max-loss", "0.5"]) == (
+        EXIT_PASS
+    )
+
+
+def test_the_gate_less_message_agrees_with_the_number_of_flags(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    base, cand = _pair(40, 2, 24, 34)
+    paths = (_save(tmp_path, "b", base), _save(tmp_path, "c", cand))
+    assert main(["compare", *paths, "--min-gain", "0.1"]) == 2
+    assert "--min-gain needs a gate: pass --suite" in capsys.readouterr().err
+    assert main(["compare", *paths, "--min-gain", "0.1", "--max-loss", "0.2"]) == 2
+    assert "--min-gain, --max-loss need a gate: pass --suite" in capsys.readouterr().err
 
 
 def test_the_cli_refuses_both_rules_on_one_metric(tmp_path: Path) -> None:

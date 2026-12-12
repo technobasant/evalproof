@@ -1,10 +1,11 @@
 """A decision rule fixed before the candidate runs: ``evalproof plan freeze | show`` and
 ``compare --plan``.
 
-``freeze`` writes the gate settings, the suite and dataset fingerprints and the case list to a
-file that carries its own sha256, so the rule cannot be edited unnoticed. ``compare --plan`` reads
-the gate from that file, and refuses a candidate that ran before the plan existed or on other
-cases than the plan froze. Nothing here makes a model call.
+``freeze`` writes the gate settings, the seed of the comparison, the suite and dataset
+fingerprints and the case list to a file that carries its own sha256, so the rule cannot be
+edited unnoticed. ``compare --plan`` reads the gate and the seed from that file, and refuses a
+candidate that ran before the plan existed or on other cases than the plan froze. Nothing here
+makes a model call.
 """
 
 from __future__ import annotations
@@ -17,7 +18,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, ConfigDict, ValidationError
 
 from evalproof._version import __version__
 from evalproof.config import SuiteConfig, suite_fingerprint
@@ -28,6 +29,9 @@ from evalproof.importers._common import imported_case_hash
 from evalproof.models import Case, Run
 
 PLAN_FORMAT_VERSION = 1
+# The seed ``compare`` uses when none is given: the plan records it so the bootstrap and the
+# sign-flip draws of the comparison are the same whoever reruns it.
+DEFAULT_SEED = 0
 
 FIXED_YES = "yes"
 FIXED_LATE = "no (allowed late)"
@@ -42,6 +46,10 @@ class PlanError(ValueError):
 
 
 class PlanCase(BaseModel):
+    # A key the format does not have is refused (here and in the other plan models): a plan's
+    # sha256 covers the fields below, so anything else in the file would ride along unchecked.
+    model_config = ConfigDict(extra="forbid")
+
     id: str
     content_hash: str
     # The hash an importer gives the case (ids and inputs as recorded), which is what an
@@ -50,16 +58,21 @@ class PlanCase(BaseModel):
 
 
 class GitState(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     commit: str
     dirty: bool
 
 
 class Plan(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     format_version: int = PLAN_FORMAT_VERSION
     created_at: str
     evalproof_version: str
     gate: dict[str, Any]
     gate_sha256: str
+    seed: int
     suite: str
     suite_hash: str
     dataset_path: str
@@ -116,19 +129,26 @@ def freeze_plan(
     *,
     dataset: str | Path | None = None,
     note: str | None = None,
+    seed: int = DEFAULT_SEED,
     now: datetime | None = None,
 ) -> Plan:
-    """The plan for ``cfg``: its gate, fingerprints and cases as they are now."""
+    """The plan for ``cfg``: its gate, the comparison's ``seed``, fingerprints and cases as they
+    are now."""
     if cfg.gate is None:
         raise PlanError(f"{suite_path} has no gate block: there is no rule to freeze")
     data_path = Path(dataset) if dataset else cfg.resolve(cfg.dataset)
     cases = sorted(_read_cases(data_path, any_format=dataset is not None), key=lambda c: c.id)
     gate = cfg.gate.model_dump(mode="json")
+    if not cfg.gate.min_gains:
+        # ``gain_rule`` only says how a required gain is shown, and a gate that is given one
+        # without ``min_gain`` is refused: leave the default out so the plan loads back.
+        gate.pop("gain_rule", None)
     plan = Plan(
         created_at=(now or datetime.now(UTC)).isoformat(timespec="seconds"),
         evalproof_version=__version__,
         gate=gate,
         gate_sha256=_sha256(gate),
+        seed=seed,
         suite=str(suite_path),
         suite_hash=suite_fingerprint(cfg),
         dataset_path=str(data_path),
@@ -177,6 +197,16 @@ def load_plan(path: str | Path) -> Plan:
     try:
         plan = Plan.model_validate(data)
     except ValidationError as exc:
+        extra = [
+            ".".join(str(part) for part in err["loc"])
+            for err in exc.errors()
+            if err["type"] == "extra_forbidden"
+        ]
+        if extra:
+            raise PlanError(
+                f"{target} has keys a plan does not have ({', '.join(extra)}): nothing outside "
+                "the sha256 may be added to a plan"
+            ) from exc
         raise PlanError(f"{target} is not a valid plan: {exc.error_count()} problem(s)") from exc
     if _sha256(plan.gate) != plan.gate_sha256 or _digest(plan) != plan.sha256:
         raise PlanError(f"{target} was edited after it was frozen: its sha256 does not match")
@@ -271,6 +301,7 @@ def plan_json(path: str | Path, plan: Plan, check: PlanCheck) -> dict[str, Any]:
         "file": str(path),
         "sha256": plan.sha256,
         "created_at": plan.created_at,
+        "seed": plan.seed,
         "note": plan.note,
         "git_commit": plan.git.commit if plan.git else None,
         "git_dirty": plan.git.dirty if plan.git else None,
@@ -291,6 +322,7 @@ def plan_text(path: str | Path, plan: Plan) -> str:
         f"  created_at    {plan.created_at} (evalproof {plan.evalproof_version})",
         f"  suite         {plan.suite} (hash {plan.suite_hash})",
         f"  dataset       {plan.dataset_path} (hash {plan.dataset_hash}, {len(plan.cases)} cases)",
+        f"  seed          {plan.seed}",
         f"  gate sha256   {plan.gate_sha256}",
         f"  gate          {rules}",
     ]

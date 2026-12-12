@@ -69,6 +69,7 @@ from evalproof.importers import DATASET_FORMATS, EPOCHS, FORMATS, import_cases, 
 from evalproof.junit import gate_testsuite, run_testsuite, testsuites, write_junit
 from evalproof.models import CaseResult, Run, TagFilter
 from evalproof.plan import (
+    DEFAULT_SEED,
     Plan,
     check_candidate,
     freeze_plan,
@@ -360,13 +361,16 @@ def _gate_config(args: argparse.Namespace) -> GateConfig | None:
         }
         given = [flag for key, flag in new_flags.items() if key in overrides]
         if given:
+            verb = "needs" if len(given) == 1 else "need"
             raise ConfigError(
-                f"{', '.join(given)} need a gate: pass --suite with a gate block, or --metric"
+                f"{', '.join(given)} {verb} a gate: pass --suite with a gate block, or --metric"
             )
         return None
     # Validate the merged config: model_copy would skip the check that a metric is named,
     # and an empty --metric (an unset variable in CI) would then gate nothing and pass.
-    merged = overrides if base is None else {**base.model_dump(), **overrides}
+    # Only the keys the suite set: a ``gain_rule`` it left at its default is not "given", and a
+    # gate with one and no ``min_gain`` is refused.
+    merged = overrides if base is None else {**base.model_dump(exclude_unset=True), **overrides}
     try:
         return GateConfig.model_validate(merged)
     except ValidationError as exc:
@@ -415,6 +419,7 @@ def _compare_matrix(
     alpha: float,
     aggregate: str,
     n_boot: int,
+    seed: int,
 ) -> int:
     """One baseline against several candidates. Each gets its own comparison and decision, and
     Holm's correction runs once over every candidate and every gated metric, so adding a
@@ -425,7 +430,7 @@ def _compare_matrix(
         label = run_label(run)
         try:
             cmp = compare_runs(
-                baseline, run, alpha=alpha, n_boot=n_boot, seed=args.seed, aggregate=aggregate
+                baseline, run, alpha=alpha, n_boot=n_boot, seed=seed, aggregate=aggregate
             )
         except ComparisonRefused as exc:
             if not args.gate:
@@ -465,7 +470,7 @@ def _compare_matrix(
                 if entry.comparison is None or entry.run is None:
                     continue
                 assigned[i] = assign_groups(baseline, entry.run, gate.group_tag_prefix)
-                rows = group_rows(entry.comparison.metrics, gate, assigned[i], seed=args.seed)
+                rows = group_rows(entry.comparison.metrics, gate, assigned[i], seed=seed)
                 group_family.extend((i, r) for r in rows if r.gated)
             group_p = holm([r.p_value for _, r in group_family])
             for (i, r), p_adj in zip(group_family, group_p, strict=True):
@@ -486,7 +491,7 @@ def _compare_matrix(
                 adjusted=mine,
                 adjusted_gain=mine_gain,
                 candidates=len(entries),
-                seed=args.seed,
+                seed=seed,
                 groups=assigned.get(i),
                 adjusted_group=group_adjusted.get(i, {}) if i in assigned else None,
             )
@@ -544,7 +549,9 @@ def cmd_compare(args: argparse.Namespace) -> int:
     if args.plan:
         plan = _plan_for_compare(args, len(candidates))
         gate: GateConfig | None = GateConfig.model_validate(plan.gate)
+        seed = plan.seed  # the plan fixes the draws as well as the rule
     else:
+        seed = args.seed if args.seed is not None else DEFAULT_SEED
         if args.allow_late_plan:
             raise ConfigError("--allow-late-plan needs --plan")
         gate = _gate_config(args)
@@ -554,7 +561,7 @@ def cmd_compare(args: argparse.Namespace) -> int:
     aggregate = args.aggregate or (gate.aggregate if gate else "mean")
     n_boot = gate.n_boot if gate else 5000  # compare_runs' own default, with no gate
     if len(candidates) > 1:
-        return _compare_matrix(args, baseline, gate, alpha, aggregate, n_boot)
+        return _compare_matrix(args, baseline, gate, alpha, aggregate, n_boot, seed)
     candidate = candidates[0]
     plan_info: tuple[list[str], dict[str, Any]] | None = None
     if plan is not None:
@@ -568,11 +575,18 @@ def cmd_compare(args: argparse.Namespace) -> int:
         )
     try:
         cmp: Comparison = compare_runs(
-            baseline, candidate, alpha=alpha, n_boot=n_boot, seed=args.seed, aggregate=aggregate
+            baseline, candidate, alpha=alpha, n_boot=n_boot, seed=seed, aggregate=aggregate
         )
     except ComparisonRefused as exc:
         return _refused(args, str(exc), baseline, candidate, gate)
-    decision = decide(cmp, gate, candidate, seed=args.seed) if gate else None
+    # The groups are assigned here, from both runs, as in a matrix: a baseline with two group
+    # tags on a case is refused and a case that moved group warns, for one candidate or many.
+    groups = (
+        assign_groups(baseline, candidate, gate.group_tag_prefix)
+        if gate is not None and gate.group_tag_prefix is not None
+        else None
+    )
+    decision = decide(cmp, gate, candidate, seed=seed, groups=groups) if gate else None
     report = comparison_markdown(
         cmp,
         decision,
@@ -610,7 +624,7 @@ _GATE_FLAGS = (
     "metric", "max_drop", "alpha", "min_cases", "max_p95_ms", "max_cost", "allow_judge_change",
     "min_pass_rate", "must_pass", "max_new_failures", "aggregate", "min_gain", "gain_rule",
     "max_loss", "group_tag_prefix", "max_group_drop", "max_group_drop_cases", "group_rule",
-    "min_group_cases",
+    "min_group_cases", "seed",
 )  # fmt: skip
 
 
@@ -622,8 +636,9 @@ def _plan_for_compare(args: argparse.Namespace, n_candidates: int) -> Plan:
         raise ConfigError("--plan takes one candidate run")
     given = [f"--{n.replace('_', '-')}" for n in _GATE_FLAGS if getattr(args, n) is not None]
     if given:
+        what = "the gate settings and the seed" if "--seed" in given else "the gate settings"
         raise ConfigError(
-            f"{', '.join(given)} cannot be used with --plan: the gate settings come from the plan"
+            f"{', '.join(given)} cannot be used with --plan: {what} come from the plan"
         )
     plan = load_plan(args.plan)
     if args.suite and load_config(args.suite).gate != GateConfig.model_validate(plan.gate):
@@ -635,7 +650,13 @@ def _plan_for_compare(args: argparse.Namespace, n_candidates: int) -> Plan:
 
 
 def cmd_plan_freeze(args: argparse.Namespace) -> int:
-    plan = freeze_plan(load_config(args.suite), args.suite, dataset=args.dataset, note=args.note)
+    plan = freeze_plan(
+        load_config(args.suite),
+        args.suite,
+        dataset=args.dataset,
+        note=args.note,
+        seed=args.seed,
+    )
     write_plan(plan, args.out)
     sys.stderr.write(f"froze the gate, {len(plan.cases)} case(s) and the suite in {args.out}\n")
     sys.stdout.write(plan_text(args.out, plan))
@@ -1172,7 +1193,8 @@ def build_parser() -> argparse.ArgumentParser:
     c.add_argument(
         "--plan",
         metavar="PLAN",
-        help="gate with the rule frozen by `evalproof plan freeze`; no gate flag may be given",
+        help="gate with the rule and seed frozen by `evalproof plan freeze`; no gate flag or "
+        "--seed may be given",
     )
     c.add_argument(
         "--allow-late-plan",
@@ -1279,7 +1301,13 @@ def build_parser() -> argparse.ArgumentParser:
         help="show both outputs for up to N regressed cases of the gated metrics (default 5; "
         "0 hides them)",
     )
-    c.add_argument("--seed", type=int, default=0)
+    c.add_argument(
+        "--seed",
+        type=int,
+        default=None,
+        help="seed of the bootstrap and sign-flip draws (default 0); with --plan the plan's "
+        "seed is used and this flag is refused",
+    )
     c.add_argument("--markdown")
     c.add_argument("--json")
     c.add_argument(
@@ -1397,10 +1425,11 @@ def build_parser() -> argparse.ArgumentParser:
     pl = sub.add_parser(
         "plan",
         help="freeze the gate before the candidate runs, and show a frozen plan",
-        description="freeze writes the suite's gate settings, the suite and dataset hashes, the "
-        "case list and the git commit to a file with its own sha256; `compare --plan` then gates "
-        "with exactly that rule and refuses a candidate that ran earlier or on other cases. show "
-        "prints a plan and checks its sha256. Makes no model call. Exit 0, or 2 for a usage "
+        description="freeze writes the suite's gate settings, the seed, the suite and dataset "
+        "hashes, the case list and the git commit to a file with its own sha256; `compare "
+        "--plan` then gates with exactly that rule and seed and refuses a candidate that ran "
+        "earlier or on other cases. show prints a plan and checks its sha256. Makes no model "
+        "call. Exit 0, or 2 for a usage "
         "error (no gate in the suite, a plan file that already exists or was edited).",
     )
     pl_sub = pl.add_subparsers(dest="action", required=True)
@@ -1414,6 +1443,13 @@ def build_parser() -> argparse.ArgumentParser:
         "suite's dataset",
     )
     pf.add_argument("--note", help="a line to keep with the plan, such as the release it is for")
+    pf.add_argument(
+        "--seed",
+        type=int,
+        default=DEFAULT_SEED,
+        help="seed of the comparison's bootstrap and sign-flip draws, kept in the plan "
+        "(default 0, as `compare`)",
+    )
     pf.set_defaults(func=cmd_plan_freeze)
     ps = pl_sub.add_parser("show", help="print a plan and check its sha256")
     ps.add_argument("plan", metavar="PLAN", help="the plan file")

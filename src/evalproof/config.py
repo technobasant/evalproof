@@ -273,6 +273,10 @@ class GateConfig(BaseModel):
                 f"min_gain and max_loss are both set for {', '.join(repr(n) for n in both)}: "
                 "a metric is held to a required gain or to an allowed loss, not both"
             )
+        if "gain_rule" in self.model_fields_set and not self.min_gains:
+            raise ValueError(
+                "gain_rule needs min_gain: it says how a required gain is shown, and none is set"
+            )
         if self.has_decision_rules and not 0.0 < self.alpha < 0.5:
             # The one-sided rules read a two-sided interval at twice the level alpha gives.
             raise ValueError(

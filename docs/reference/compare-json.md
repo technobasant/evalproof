@@ -90,6 +90,7 @@ Present with `--plan`. It says which plan fixed the rule and whether it was fixe
 | `file` | string | the plan file as given |
 | `sha256` | string | the plan's hash |
 | `created_at` | string | when it was frozen, UTC, to the second |
+| `seed` | integer | the seed of the bootstrap and sign-flip draws, fixed by the plan; `--seed` is refused with `--plan` |
 | `note` | string | the note given to `plan freeze` |
 | `git_commit` | string or null | the commit when the plan was frozen in a git repository |
 | `git_dirty` | boolean or null | whether the tree had uncommitted changes |

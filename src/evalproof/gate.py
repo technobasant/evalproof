@@ -68,7 +68,7 @@ class RuleResult:
     ``p_value`` (one-sided) and ``adjusted_p`` (Holm, when several are tested) by ``min_gain``
     with ``estimate``. ``cases_needed`` is ``max_loss``'s estimate of the paired cases that would
     show non-inferiority if the true delta were 0, at 80% power; only a failed ``max_loss``
-    carries it."""
+    carries it, and not when the observed loss is already beyond the margin."""
 
     check: str
     metric: str
@@ -382,7 +382,9 @@ def release_rules(
                 bound.method,
                 lower_bound=bound.lower,
                 confidence=bound.level,
-                cases_needed=None if passed else needed,
+                # The text omits the estimate when the observed loss is already past the margin,
+                # and the JSON agrees: more cases would not change that verdict.
+                cases_needed=None if passed or mc.delta <= -margin else needed,
             )
         else:
             continue

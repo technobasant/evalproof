@@ -64,7 +64,7 @@ gate:
   min_gain: 0.10
 ```
 
-Freeze the rule first. `plan freeze` writes the gate, the 300 case ids with their content hashes, the suite and dataset hashes and the time into one file:
+Freeze the rule first. `plan freeze` writes the gate, the seed of the comparison, the 300 case ids with their content hashes, the suite and dataset hashes and the time into one file:
 
 ```bash title="Terminal"
 evalproof plan freeze suite-prompt.yaml --out plans/prompt.json \
@@ -78,6 +78,7 @@ plan plans/prompt.json
   created_at    2026-12-12T02:09:55+00:00 (evalproof 1.4.0)
   suite         suite-prompt.yaml (hash e884bd5aa4679319)
   dataset       cases.jsonl (hash 00267ba2cf764f80, 300 cases)
+  seed          0
   gate sha256   f3fb702902d49b82f379c0f3676b8e52453d9b3b796e121881b8464aef3db309
   gate          metric=queue, max_drop=0.02, alpha=0.05, min_cases=20, n_boot=5000, allow_judge_change=False, aggregate=mean, min_gain=0.1, gain_rule=estimate, group_rule=significant, min_group_cases=10
   note          release 42: prompt v2 should gain at least 10 points
@@ -339,7 +340,7 @@ evalproof: error: plans/prompt.json already exists: a plan is frozen once; write
 
 It exits 2. A plan that was edited by hand after it was written is refused when it is loaded, and `evalproof plan show` prints the hash it checks.
 
-With `--plan`, the gate settings come from the plan, so a gate flag cannot override them:
+With `--plan`, the gate settings and the seed come from the plan, so a gate flag cannot override them (nor can `--seed`; `plan freeze --seed` sets it, and the default is the `0` that `compare` uses):
 
 ```bash title="Terminal"
 evalproof compare runs/prompt-v1.json runs/prompt-v2.json \

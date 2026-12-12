@@ -530,13 +530,52 @@ def test_the_cli_names_the_case_with_two_group_tags(
     assert "case 'a-000' has 2 tags that start with 'segment:'" in err
 
 
+def test_a_double_group_tag_in_the_baseline_exits_2_for_one_candidate_and_for_several(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    base, cand = _runs({"a": (30, 0, 0, 0)})
+    bad = make_run(
+        {r.case_id: {"m": True} for r in base.results},
+        tags={r.case_id: ["segment:a", "segment:b"] for r in base.results},
+        system="bad-base",
+    )
+    paths = (_save(tmp_path, "b", bad), _save(tmp_path, "c", cand), _save(tmp_path, "d", cand))
+    gate = ["--metric", "m", "--gate", "--group-tag-prefix", "segment:"]
+    for candidates in (paths[1:2], paths[1:]):
+        assert main(["compare", paths[0], *candidates, *gate]) == 2
+        err = capsys.readouterr().err
+        assert "case 'a-000' has 2 tags that start with 'segment:'" in err
+
+
+def test_a_case_that_moved_group_warns_the_same_for_one_candidate_and_for_several(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    base, cand = _runs({"a": (30, 0, 0, 0)})
+    moved = make_run(
+        {r.case_id: {"m": True} for r in cand.results},
+        tags={
+            r.case_id: ["segment:b" if r.case_id.endswith("003") else "segment:a"]
+            for r in cand.results
+        },
+        system="cand",
+    )
+    paths = (_save(tmp_path, "b", base), _save(tmp_path, "c", moved), _save(tmp_path, "d", moved))
+    gate = ["--metric", "m", "--gate", "--min-cases", "30", "--group-tag-prefix", "segment:"]
+    gate += ["--max-group-drop", "0.5"]
+    warning = "1 paired case(s) are in another group in the baseline run"
+    assert main(["compare", paths[0], paths[1], *gate]) == EXIT_PASS
+    assert warning in capsys.readouterr().out
+    assert main(["compare", paths[0], paths[1], paths[2], *gate]) == EXIT_PASS
+    assert warning in capsys.readouterr().out
+
+
 def test_a_group_flag_without_a_gate_is_a_usage_error(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     base, cand = _runs(HIDDEN)
     paths = (_save(tmp_path, "b", base), _save(tmp_path, "c", cand))
     assert main(["compare", *paths, "--group-tag-prefix", "segment:"]) == 2
-    assert "--group-tag-prefix need a gate" in capsys.readouterr().err
+    assert "--group-tag-prefix needs a gate" in capsys.readouterr().err
     assert main(["compare", *paths, "--metric", "m", "--max-group-drop", "0.1"]) == 2
 
 

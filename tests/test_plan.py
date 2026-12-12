@@ -77,6 +77,7 @@ def test_freeze_records_the_rule_the_suite_and_the_cases(tmp_path: Path) -> None
     assert plan.gate["metric"] == "m" and len(plan.gate_sha256) == 64
     assert len(plan.cases) == N and plan.cases[0].id == "c-000"
     assert plan.suite_hash and plan.dataset_hash and len(plan.sha256) == 64
+    assert raw["seed"] == 0 and plan.seed == 0  # compare's own default
 
 
 def test_freeze_outside_git_leaves_git_out(tmp_path: Path) -> None:
@@ -223,6 +224,89 @@ def test_an_imported_run_is_not_verifiable_but_still_matched_on_its_cases(
     base, cand = _runs(tmp_path, plan, imported=True, change="c-001")
     assert main(argv) == EXIT_CANNOT_GATE
     assert "with other content (`c-001`)" in capsys.readouterr().out
+
+
+def test_the_plan_fixes_the_seed_and_covers_it_with_the_sha256(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    plan_path = _freeze(tmp_path, "--seed", "7")
+    capsys.readouterr()
+    assert load_plan(plan_path).seed == 7
+    assert main(["plan", "show", str(plan_path)]) == 0
+    assert "seed          7" in capsys.readouterr().out
+    raw = json.loads(plan_path.read_text(encoding="utf-8"))
+    raw["seed"] = 8  # the bootstrap draws are part of the decision
+    plan_path.write_text(json.dumps(raw), encoding="utf-8")
+    assert main(["plan", "show", str(plan_path)]) == 2
+    assert "edited after it was frozen" in capsys.readouterr().err
+
+
+def test_compare_with_a_plan_uses_the_plans_seed_and_refuses_the_flag(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    plan_path = _freeze(tmp_path, "--seed", "7")
+    plan = load_plan(plan_path)
+    # a score, not a pass/fail, so the bootstrap draws show in the interval
+    scores = {c.id: {"m": 0.3 + 0.017 * (i % 11) + 0.003 * i} for i, c in enumerate(plan.cases)}
+    moved = {k: {"m": v["m"] + 0.002 * (i % 5)} for i, (k, v) in enumerate(scores.items())}
+    hashes = {c.id: c.content_hash for c in plan.cases}
+    base = make_run(scores, system="base")  # type: ignore[arg-type]
+    cand = make_run(moved, system="cand", content_hashes=hashes, case_hashes=hashes)  # type: ignore[arg-type]
+    cand.info.started_at = LATER
+    paths = [tmp_path / "b.json", tmp_path / "c.json"]
+    save_run(base, paths[0])
+    save_run(cand, paths[1])
+    b, c = str(paths[0]), str(paths[1])
+    suite = str(tmp_path / "suite.yaml")
+
+    def comparison(*argv: str) -> dict[str, object]:
+        out = tmp_path / "out.json"
+        assert main(["compare", b, c, "--gate", "--json", str(out), *argv]) == 0
+        return json.loads(out.read_text(encoding="utf-8"))["comparison"]  # type: ignore[no-any-return]
+
+    by_plan = comparison("--plan", str(plan_path))
+    assert by_plan == comparison("--suite", suite, "--seed", "7")
+    assert by_plan != comparison("--suite", suite)  # seed 0
+    capsys.readouterr()
+    assert main(["compare", b, c, "--plan", str(plan_path), "--gate", "--seed", "7"]) == 2
+    err = capsys.readouterr().err
+    assert "--seed cannot be used with --plan: the gate settings and the seed come from" in err
+
+
+def test_a_plan_with_a_key_it_does_not_have_is_refused(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    plan_path = _freeze(tmp_path)
+    base, cand = _runs(tmp_path, load_plan(plan_path))
+    raw = json.loads(plan_path.read_text(encoding="utf-8"))
+    raw["approved_by"] = "someone"  # the sha256 does not cover it, so it must not be accepted
+    plan_path.write_text(json.dumps(raw), encoding="utf-8")
+    capsys.readouterr()
+    assert main(["plan", "show", str(plan_path)]) == 2
+    assert "keys a plan does not have (approved_by)" in capsys.readouterr().err
+    assert main(["compare", base, cand, "--plan", str(plan_path), "--gate"]) == 2
+    assert "keys a plan does not have (approved_by)" in capsys.readouterr().err
+    # inside a case, too
+    raw = json.loads(_freeze_again(tmp_path).read_text(encoding="utf-8"))
+    raw["cases"][0]["note"] = "x"
+    nested = tmp_path / "nested.json"
+    nested.write_text(json.dumps(raw), encoding="utf-8")
+    assert main(["plan", "show", str(nested)]) == 2
+    assert "cases.0.note" in capsys.readouterr().err
+
+
+def _freeze_again(tmp_path: Path) -> Path:
+    plan = tmp_path / "plans" / "again.json"
+    assert main(["plan", "freeze", str(tmp_path / "suite.yaml"), "--out", str(plan)]) == 0
+    return plan
+
+
+def test_a_plan_without_min_gain_leaves_gain_rule_out_and_loads_back(tmp_path: Path) -> None:
+    assert "gain_rule" not in load_plan(_freeze(tmp_path)).gate
+    gated = _suite(tmp_path, "gate: {metric: m, min_cases: 10, min_gain: 0.1}\n")
+    out = tmp_path / "gain.json"
+    assert main(["plan", "freeze", str(gated), "--out", str(out)]) == 0
+    assert load_plan(out).gate["gain_rule"] == "estimate"
 
 
 def test_freeze_plan_is_deterministic_for_one_moment(tmp_path: Path) -> None:
