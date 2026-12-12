@@ -21,11 +21,17 @@ All notable changes are listed here. The project follows [Semantic Versioning](h
   default) fails a group only when the drop is significant after Holm's correction over every
   gated group; `estimate` fails on the size of the drop. A group with fewer than
   `min_group_cases` paired cases is reported and not gated.
-- `evalproof plan freeze` writes the gate, the case ids with their content hashes, the suite and
-  dataset hashes, the time and the git state into one hashed file, and `plan show` prints it.
-  `compare --plan` takes the gate from the plan, refuses a gate flag, and exits 4 when the
-  candidate did not run on the plan's cases or started before the plan was frozen, unless
-  `--allow-late-plan` is given. A plan takes one candidate.
+- `evalproof plan freeze` writes the gate, the seed of the comparison, the case ids with their
+  content hashes, the scoring hash, the dataset hash, the time and the git state into one hashed
+  file, and `plan show` prints it. `compare --plan` takes the gate and the seed from the plan,
+  refuses a gate flag, and exits 4 when the candidate did not run on the plan's cases, when the
+  baseline or the candidate was scored with another judge, scorers or seed than the plan froze,
+  or when the candidate started before the plan was frozen (only the last is lifted by
+  `--allow-late-plan`). A plan takes one candidate.
+- `info.scoring_hash` in the run file: a fingerprint of the judge, the scorers and the seed
+  without the system, so two runs of one suite on different systems share it. Run files from
+  before 1.5 and imported runs have none, and `compare --plan` reports `not verifiable` for them
+  instead of refusing. `format_version` is unchanged.
 - `rules`, `groups` and `plan` blocks in `compare --json` (only when the gate uses them), the
   checks `min_gain: <metric>`, `max_loss: <metric>` and `group: <metric> / <group>` in the gate's
   JUnit report, and the page [Comparison JSON](https://basantbhattarai.com.np/evalproof/reference/compare-json/).

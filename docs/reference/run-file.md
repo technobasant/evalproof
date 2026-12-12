@@ -32,6 +32,7 @@ One case of a run of the ticket-router example, as evalproof 1.0.0 writes it. A 
       "processor": "arm"
     },
     "suite_hash": "2600c532d6653efe",
+    "scoring_hash": "989d8ea804280e1c",
     "variant": null,
     "trials": 1,
     "tag_filter": null
@@ -99,6 +100,7 @@ A file whose `format_version` is higher than the running evalproof knows is refu
 | `seed` | integer | the suite's `seed` | 0.1 |
 | `environment` | object | `python`, `platform`, `machine` and `processor`, plus facts about the model targets, such as `judge_model_resolved`, the model id the provider reported; `cache_only` is `"true"` when the run was made with `--cache-only`, so its replies came from the response cache and no model ran | 0.1 |
 | `suite_hash` | string or null | the suite fingerprint; null before 0.5 and in imported runs | 0.5 |
+| `scoring_hash` | string or null | the fingerprint of the judge, the scorers and the seed alone, without the system, so two runs of one suite on different systems share it; `compare --plan` checks it against the plan. Null before 1.5 and in imported runs | 1.5 |
 | `variant` | string or null | the variant the run was made with; null for the suite as written and before 0.6 | 0.6 |
 | `trials` | integer | repeats per case; 1 before 0.7 and in imported runs that kept no repeats | 0.7 |
 | `tag_filter` | object or null | the [tag filter](#tag-filter) the run was made with (`--tags`, `--exclude-tags`); null when every case of the dataset ran, and before 1.3 | 1.3 |

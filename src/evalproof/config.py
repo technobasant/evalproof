@@ -550,13 +550,33 @@ def suite_fingerprint(
     """
     material: dict[str, Any] = {
         "system": _target_identity(system_cfg or cfg.variant_system(variant)),
-        "judge": _target_identity(cfg.judge),
-        "scorers": [s.model_dump(mode="json") for s in cfg.scorers],
-        "seed": cfg.seed,
+        **_scoring_material(cfg),
     }
     if variant is not None:
         material["variant"] = {"name": variant, "vars": cfg.variant(variant).vars}
     return hashlib.sha256(canonical_json(material).encode()).hexdigest()[:16]
+
+
+def _scoring_material(cfg: SuiteConfig) -> dict[str, Any]:
+    return {
+        "judge": _target_identity(cfg.judge),
+        "scorers": [s.model_dump(mode="json") for s in cfg.scorers],
+        "seed": cfg.seed,
+    }
+
+
+def scoring_fingerprint(cfg: SuiteConfig) -> str:
+    """A short hash of what turns outputs into scores: the judge, every scorer and the seed, and
+    not the system under test. Two runs of the same suite with different ``--system`` or
+    variants have the same one, so a plan (``evalproof plan freeze``) can check that the
+    baseline and the candidate were scored the same way as when it was frozen, which
+    ``suite_fingerprint`` cannot say: the candidate's system is meant to differ.
+
+    A variant changes only the system (its ``system`` override and ``vars`` reach the system under
+    test, never the judge or the scorers), so there is no variant argument. The inputs are the
+    ones ``suite_fingerprint`` hashes for the judge, the scorers and the seed.
+    """
+    return hashlib.sha256(canonical_json(_scoring_material(cfg)).encode()).hexdigest()[:16]
 
 
 def _model_in(annotation: Any) -> type[BaseModel] | None:

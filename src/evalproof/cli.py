@@ -565,7 +565,16 @@ def cmd_compare(args: argparse.Namespace) -> int:
     candidate = candidates[0]
     plan_info: tuple[list[str], dict[str, Any]] | None = None
     if plan is not None:
-        check = check_candidate(plan, candidate, allow_late=args.allow_late_plan)
+        check = check_candidate(
+            plan,
+            candidate,
+            baseline=baseline,
+            allow_late=args.allow_late_plan,
+            names=(
+                f"the baseline run `{args.baseline}`",
+                f"the candidate run `{args.candidate[0]}`",
+            ),
+        )
         if check.problem is not None:
             return _refused(args, check.problem, baseline, candidate, gate)
         imported = "imported_from" in candidate.info.environment

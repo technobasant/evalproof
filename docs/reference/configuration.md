@@ -288,6 +288,8 @@ A variant is one way to run the same cases, scorers and gate with another model,
 
 Every run stores a short hash of what makes its scores, `suite_hash`, and `evalproof verify` and the gate compare it. It covers the system's `target`, `system_prompt`, `prompt_template`, `params` and `base_url`; the same five for the judge; every scorer; the `seed`; and, for a variant, its name and `vars`.
 
+A second hash, `scoring_hash`, covers the judge, every scorer and the `seed` and leaves the system and any variant out. Two runs of one suite on different systems have different suite hashes and the same scoring hash. `plan freeze` records it and `compare --plan` checks both runs against it: it is how a plan can tell that the judge, a scorer or the seed changed after it was frozen, which the suite hash cannot say because the candidate's system is meant to differ. A variant changes only the system, so it never changes the scoring hash.
+
 It does not cover the dataset (`verify` checks that case by case), nor anything that only names or paces the run: `label`, `timeout_s`, `headers`, `api_key_env`, `pricing`, the `gate`, `cache_dir`, `concurrency`, `trials` and the suite `name`.
 
 ## Next steps

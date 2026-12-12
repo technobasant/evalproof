@@ -66,7 +66,7 @@ gate:
 
 `min_gain` and `max_loss` assume that a higher value of the metric is better, as it is for a pass rate or a score. Latency and cost are not read this way: they stay budgets, set with `max_p95_ms` and `max_cost`.
 
-Freeze the rule first. `plan freeze` writes the gate, the seed of the comparison, the 300 case ids with their content hashes, the suite and dataset hashes and the time into one file:
+Freeze the rule first. `plan freeze` writes the gate, the seed of the comparison, the 300 case ids with their content hashes, the scoring hash, the dataset hash and the time into one file:
 
 ```bash title="Terminal"
 evalproof plan freeze suite-prompt.yaml --out plans/prompt.json \
@@ -76,9 +76,10 @@ evalproof plan freeze suite-prompt.yaml --out plans/prompt.json \
 ```text title="Output"
 froze the gate, 300 case(s) and the suite in plans/prompt.json
 plan plans/prompt.json
-  sha256        faacc5d0035553c68bba9c9ad413baf31dc9545019bae0e4828435fe4464e3bb (matches the file)
-  created_at    2026-12-12T02:09:55+00:00 (evalproof 1.4.0)
-  suite         suite-prompt.yaml (hash e884bd5aa4679319)
+  sha256        e119f054e0ebbd45092c77701303158bc7c669862a66f5a6c968f27d0bfdcb3f (matches the file)
+  created_at    2026-12-12T03:15:11+00:00 (evalproof 1.4.0)
+  suite         suite-prompt.yaml
+  scoring hash  6f8e8d5c85f0090d (judge, scorers and seed)
   dataset       cases.jsonl (hash 00267ba2cf764f80, 300 cases)
   seed          0
   gate sha256   f3fb702902d49b82f379c0f3676b8e52453d9b3b796e121881b8464aef3db309
@@ -100,9 +101,10 @@ The second command exits 0:
 ```text
 ## evalproof
 
-- Plan: `plans/prompt.json` (sha256 `faacc5d0035553c68bba9c9ad413baf31dc9545019bae0e4828435fe4464e3bb`), frozen 2026-12-12T02:09:55+00:00
+- Plan: `plans/prompt.json` (sha256 `e119f054e0ebbd45092c77701303158bc7c669862a66f5a6c968f27d0bfdcb3f`), frozen 2026-12-12T03:15:11+00:00
 - Plan note: release 42: prompt v2 should gain at least 10 points
 - Rule fixed before the candidate ran: yes
+- Judge, scorers and seed as when the plan was frozen: yes
 
 **Gate: ✅ pass** (exit 0)
 
@@ -155,9 +157,10 @@ The compare exits 1:
 ```text
 ## evalproof
 
-- Plan: `plans/model-small.json` (sha256 `ded98c34f16f2f7ce4f6dc82261063bcde66b3c23bd75a31fc81db84190898d4`), frozen 2026-12-12T02:09:56+00:00
+- Plan: `plans/model-small.json` (sha256 `28937bbc4a6911a662c144afa86b1f95acf252b7be2778ecda4ca2c0ca365bdb`), frozen 2026-12-12T03:15:13+00:00
 - Plan note: move to the small model, 5 points of loss allowed
 - Rule fixed before the candidate ran: yes
+- Judge, scorers and seed as when the plan was frozen: yes
 
 **Gate: ❌ fail** (exit 1)
 
@@ -224,9 +227,10 @@ The compare exits 0:
 ```text
 ## evalproof
 
-- Plan: `plans/model.json` (sha256 `959899963e5c0be7ff61b37795f98c4aa6873c470c33d88831e92f1953baef76`), frozen 2026-12-12T02:09:57+00:00
+- Plan: `plans/model.json` (sha256 `fa0ac973dbe6b74fde7c234033d0b5dc63220f8f0a9e21a6f01d77a0f4a959f1`), frozen 2026-12-12T03:15:15+00:00
 - Plan note: move to the small model, 5 points of loss allowed
 - Rule fixed before the candidate ran: yes
+- Judge, scorers and seed as when the plan was frozen: yes
 
 **Gate: ✅ pass** (exit 0)
 
@@ -272,9 +276,10 @@ The compare exits 1:
 ```text
 ## evalproof
 
-- Plan: `plans/segments.json` (sha256 `307a5dd24e23cb15124934c788640d0a3a03e73529f61aa0b79c8aed60f85852`), frozen 2026-12-12T02:09:57+00:00
+- Plan: `plans/segments.json` (sha256 `bb2f455975f4efcce2c0d2b6aa4d26c09532320309ed5b2cef2df7d867d62204`), frozen 2026-12-12T03:15:17+00:00
 - Plan note: release 43: prompt v3, no segment may lose more than 5 points
 - Rule fixed before the candidate ran: yes
+- Judge, scorers and seed as when the plan was frozen: yes
 
 **Gate: ❌ fail** (exit 1)
 
@@ -328,7 +333,7 @@ Set `group_rule: estimate` when your rules are written down in advance and you w
 
 ## What the plan guards
 
-The plan is there so that the rule cannot move after the result is known. Four things hold it in place.
+The plan is there so that the rule cannot move after the result is known. Five things hold it in place.
 
 A plan is frozen once. Freezing to a file that exists is refused:
 
@@ -357,6 +362,29 @@ It exits 2. A plan fixes the rule for one candidate, so `--plan` with several ca
 
 A candidate has to have run on the plan's cases. The gate compares the case ids and their content hashes, and exits 4 if they differ.
 
+Both runs have to have been scored the way the plan froze it. The plan records a scoring hash, a fingerprint of the judge, the scorers and the seed. It leaves the system out, which is why the candidate can come from `--system`. Change a scorer, the judge or the seed after the freeze and the plan refuses the run. Here a candidate is scored under another seed:
+
+```bash title="Terminal"
+cp suite-prompt.yaml suite-seed.yaml
+echo "seed: 7" >> suite-seed.yaml
+evalproof run suite-seed.yaml --system python:replay:prompt_v2 \
+  --out runs/seed-7.json --quiet --show 0
+evalproof compare runs/prompt-v1.json runs/seed-7.json \
+  --plan plans/prompt.json --gate --show 0
+```
+
+The compare exits 4, and the gate gives no verdict:
+
+```text
+## evalproof
+
+**Gate: ⚠️ cannot gate** (exit 4)
+
+- the judge, scorers or seed changed after the plan was frozen: the candidate run `runs/seed-7.json` has scoring hash `3816f0a1797517d5`, the plan has `6f8e8d5c85f0090d`
+```
+
+`--allow-late-plan` does not lift this refusal. A run that has no scoring hash, an imported run or one made before evalproof 1.5, cannot be checked: the report says `not verifiable` and the gate still decides.
+
 A candidate that ran before the plan was frozen cannot have had its rule fixed first. To see it, run the candidate, freeze afterwards, and compare:
 
 ```bash title="Terminal"
@@ -373,7 +401,7 @@ The compare exits 4, and the gate gives no verdict:
 
 **Gate: ⚠️ cannot gate** (exit 4)
 
-- plan frozen after the candidate run started (run 2026-12-12T02:09:58+00:00, plan 2026-12-12T02:09:59+00:00): the rule was not fixed first; pass --allow-late-plan to gate anyway
+- plan frozen after the candidate run started (run 2026-12-12T03:15:20+00:00, plan 2026-12-12T03:15:22+00:00): the rule was not fixed first; pass --allow-late-plan to gate anyway
 ```
 
 You can override it with `--allow-late-plan`. The gate then decides, and the report says in two places that the rule was not fixed first:
@@ -386,9 +414,10 @@ evalproof compare runs/prompt-v1.json runs/late.json \
 ```text
 ## evalproof
 
-- Plan: `plans/late.json` (sha256 `f02e3dcc22d7aefc4fb37df6a311558160f5f2982b40ddea5ff84629acbbe774`), frozen 2026-12-12T02:09:59+00:00
+- Plan: `plans/late.json` (sha256 `4cd331ee54c0402eca6c41db67b9ff42605c86c56645c970bb0e3bd7fcc53d6f`), frozen 2026-12-12T03:15:22+00:00
 - Plan note: frozen after the run
 - Rule fixed before the candidate ran: no (allowed late)
+- Judge, scorers and seed as when the plan was frozen: yes
 - ⚠️ plan frozen after the candidate run started
 
 **Gate: ❌ fail** (exit 1)

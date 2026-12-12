@@ -91,10 +91,12 @@ Present with `--plan`. It says which plan fixed the rule and whether it was fixe
 | `sha256` | string | the plan's hash |
 | `created_at` | string | when it was frozen, UTC, to the second |
 | `seed` | integer | the seed of the bootstrap and sign-flip draws, fixed by the plan; `--seed` is refused with `--plan` |
+| `scoring_hash` | string | the plan's fingerprint of the judge, scorers and seed, which the baseline and the candidate must both have been scored with |
 | `note` | string or null | the note given to `plan freeze`, or null when none was given |
 | `git_commit` | string or null | the commit when the plan was frozen in a git repository |
 | `git_dirty` | boolean or null | whether the tree had uncommitted changes |
 | `rule_fixed_before_candidate` | string | `yes`, `no (allowed late)` or `not verifiable` |
+| `scoring_as_frozen` | string | `yes` when both runs carry the plan's scoring hash, `not verifiable` when a run carries none (an imported run, or one made before evalproof 1.5). A run with another hash is refused with exit 4, so it never reaches this block |
 | `late_note` | string | a warning that the rule was not shown to be fixed first; present only then |
 
 ## Next steps

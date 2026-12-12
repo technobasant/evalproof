@@ -23,6 +23,7 @@ from evalproof.config import (
     GenerationParams,
     SuiteConfig,
     TargetConfig,
+    scoring_fingerprint,
     suite_fingerprint,
 )
 from evalproof.dataset import case_hash, content_hash, dataset_hash, load_dataset, select_cases
@@ -274,6 +275,7 @@ def run_suite(
             evalproof_version=__version__,
             seed=cfg.seed,
             suite_hash=suite_fingerprint(cfg, system_cfg, variant),
+            scoring_hash=scoring_fingerprint(cfg),
             variant=variant,
             trials=n_trials,
             tag_filter=tag_filter,

@@ -19,9 +19,11 @@ Steps 2 and 3 matter most when you move from 0.4 or earlier, because older run f
 
 ## 1.5
 
-Nothing is removed or renamed, and a suite, dataset or run file that worked under 1.4 works under 1.5. Run files are unchanged and `format_version` stays the same.
+Nothing is removed or renamed, and a suite, dataset or run file that worked under 1.4 works under 1.5. Run files gain one optional key, `info.scoring_hash`, and `format_version` stays the same: a 1.4 evalproof reads a 1.5 run file and ignores the key, and a 1.5 evalproof reads a 1.4 run file, where the key is null.
 
 **Added, with nothing to change:** release rules in the gate (`min_gain` with `gain_rule`, and `max_loss`), a result and limits per group (`group_tag_prefix`, `max_group_drop`, `max_group_drop_cases`, `group_rule`, `min_group_cases`), and `evalproof plan freeze | show` with `compare --plan`, which fixes the rule and the seed before the candidate runs ([Release decisions](../guides/release-decisions.md)). `compare --json` gains `rules`, `groups` and `plan` blocks only when the gate uses them.
+
+**One new field:** a run made with 1.5 records `info.scoring_hash`, a fingerprint of the judge, the scorers and the seed without the system. `compare --plan` checks it on both runs against the plan, and refuses (exit 4) a run scored with another judge, scorer or seed than the plan froze. A run file from 1.4 or earlier, and an imported run, has no scoring hash: under `--plan` the report says `not verifiable` for it and does not refuse. Re-run the suite with 1.5 to get it.
 
 **One change in output:** `gate.n_boot` is now honoured. Before 1.5 it was read from the suite and never passed on, so every bootstrap interval used 5000 resamples. A suite that sets `n_boot` to another value gets different intervals and, on a continuous metric, different p-values. A suite that leaves it at 5000 sees no change.
 

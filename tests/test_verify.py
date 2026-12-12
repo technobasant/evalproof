@@ -11,7 +11,7 @@ import httpx
 import pytest
 
 from evalproof.cli import main
-from evalproof.config import load_config, suite_fingerprint
+from evalproof.config import load_config, scoring_fingerprint, suite_fingerprint
 from evalproof.models import Score
 from evalproof.runner import load_run, run_suite, save_run
 from evalproof.verify import _same_score, verify_run
@@ -166,6 +166,19 @@ def test_the_fingerprint_ignores_what_does_not_change_scores(tmp_path: Path) -> 
     base = suite_fingerprint(load_config(_write(tmp_path)))
     assert suite_fingerprint(load_config(_write(tmp_path, label="other"))) == base
     assert suite_fingerprint(load_config(_write(tmp_path, prompt="different"))) != base
+
+
+def test_the_scoring_fingerprint_follows_the_scorers_and_not_the_system(tmp_path: Path) -> None:
+    base = scoring_fingerprint(load_config(_write(tmp_path)))
+    assert len(base) == 16
+    # The system under test (prompt, label) is not what scores its answers.
+    assert scoring_fingerprint(load_config(_write(tmp_path, prompt="different"))) == base
+    assert scoring_fingerprint(load_config(_write(tmp_path, label="other"))) == base
+    # A scorer's params are, and so is the seed.
+    assert scoring_fingerprint(load_config(_write(tmp_path, case_sensitive="true"))) != base
+    cfg = load_config(_write(tmp_path))
+    cfg.seed = cfg.seed + 1
+    assert scoring_fingerprint(cfg) != base
 
 
 # --- re-scoring: the deterministic scores are checked, the model-judged ones are not ----------

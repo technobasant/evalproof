@@ -1,11 +1,12 @@
 """A decision rule fixed before the candidate runs: ``evalproof plan freeze | show`` and
 ``compare --plan``.
 
-``freeze`` writes the gate settings, the seed of the comparison, the suite and dataset
-fingerprints and the case list to a file that carries its own sha256, so the rule cannot be
-edited unnoticed. ``compare --plan`` reads the gate and the seed from that file, and refuses a
-candidate that ran before the plan existed or on other cases than the plan froze. Nothing here
-makes a model call.
+``freeze`` writes the gate settings, the seed of the comparison, the scoring fingerprint (judge,
+scorers and seed of the suite), the dataset fingerprint and the case list to a file that carries
+its own sha256, so the rule cannot be edited unnoticed. ``compare --plan`` reads the gate and the
+seed from that file, and refuses a candidate that ran before the plan existed or on other cases
+than the plan froze, and a baseline or candidate that was scored with another judge, scorers or
+seed. Nothing here makes a model call.
 """
 
 from __future__ import annotations
@@ -21,7 +22,7 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict, ValidationError
 
 from evalproof._version import __version__
-from evalproof.config import SuiteConfig, suite_fingerprint
+from evalproof.config import SuiteConfig, scoring_fingerprint
 from evalproof.dataset import DatasetError, canonical_json, content_hash, load_dataset
 from evalproof.dataset import dataset_hash as hash_dataset
 from evalproof.importers import import_cases
@@ -36,6 +37,8 @@ DEFAULT_SEED = 0
 FIXED_YES = "yes"
 FIXED_LATE = "no (allowed late)"
 FIXED_UNKNOWN = "not verifiable"
+SCORING_SAME = "yes"
+SCORING_UNKNOWN = "not verifiable"
 LATE_NOTE = "plan frozen after the candidate run started"
 
 SHOW_IDS = 5
@@ -74,7 +77,9 @@ class Plan(BaseModel):
     gate_sha256: str
     seed: int
     suite: str
-    suite_hash: str
+    # ``scoring_fingerprint`` of the suite: the judge, scorers and seed, which both runs of a
+    # comparison must have been scored with. The system is not in it, so the candidate can differ.
+    scoring_hash: str
     dataset_path: str
     dataset_hash: str
     cases: list[PlanCase]
@@ -150,7 +155,7 @@ def freeze_plan(
         gate_sha256=_sha256(gate),
         seed=seed,
         suite=str(suite_path),
-        suite_hash=suite_fingerprint(cfg),
+        scoring_hash=scoring_fingerprint(cfg),
         dataset_path=str(data_path),
         dataset_hash=hash_dataset(cases),
         cases=[
@@ -215,11 +220,14 @@ def load_plan(path: str | Path) -> Plan:
 
 @dataclass
 class PlanCheck:
-    """``problem`` is why the candidate cannot be gated by the plan (exit 4), or None."""
+    """``problem`` is why the candidate cannot be gated by the plan (exit 4), or None.
+    ``scoring`` says whether both runs were scored with the plan's judge, scorers and seed:
+    ``yes``, or ``not verifiable`` when a run carries no scoring hash."""
 
     problem: str | None
     fixed_first: str
     late_note: str | None = None
+    scoring: str = SCORING_UNKNOWN
 
 
 def _some(ids: list[str]) -> str:
@@ -235,8 +243,35 @@ def _parse_time(text: str) -> datetime | None:
     return when if when.tzinfo else when.replace(tzinfo=UTC)
 
 
-def check_candidate(plan: Plan, run: Run, *, allow_late: bool = False) -> PlanCheck:
-    """Is ``run`` the plan's run: the same cases, started after the plan was frozen?"""
+def _check_scoring(plan: Plan, runs: list[tuple[str, Run]]) -> tuple[str | None, str]:
+    """Were the runs scored with the plan's judge, scorers and seed? Returns the problem (a run
+    with another scoring hash) or None, and ``yes`` or ``not verifiable`` (a run with none)."""
+    changed = [
+        f"{name} has scoring hash `{run.info.scoring_hash}`"
+        for name, run in runs
+        if run.info.scoring_hash is not None and run.info.scoring_hash != plan.scoring_hash
+    ]
+    if changed:
+        return (
+            "the judge, scorers or seed changed after the plan was frozen: "
+            f"{'; '.join(changed)}, the plan has `{plan.scoring_hash}`",
+            SCORING_UNKNOWN,
+        )
+    unknown = any(run.info.scoring_hash is None for _, run in runs)
+    return None, SCORING_UNKNOWN if unknown else SCORING_SAME
+
+
+def check_candidate(
+    plan: Plan,
+    run: Run,
+    *,
+    baseline: Run,
+    allow_late: bool = False,
+    names: tuple[str, str] = ("the baseline run", "the candidate run"),
+) -> PlanCheck:
+    """Is ``run`` the plan's run: the same cases, started after the plan was frozen, and were
+    ``baseline`` and ``run`` both scored with the plan's judge, scorers and seed? ``names`` are
+    how the two runs are called in a refusal."""
     imported = "imported_from" in run.info.environment
     want = {c.id: (c.imported_hash if imported else c.content_hash) for c in plan.cases}
     got = {
@@ -259,20 +294,24 @@ def check_candidate(plan: Plan, run: Run, *, allow_late: bool = False) -> PlanCh
         return PlanCheck(
             f"the candidate's cases are not the plan's cases: {'; '.join(parts)}", FIXED_UNKNOWN
         )
+    scoring_problem, scoring = _check_scoring(plan, [(names[0], baseline), (names[1], run)])
+    if scoring_problem is not None:
+        return PlanCheck(scoring_problem, FIXED_UNKNOWN, scoring=scoring)
     if imported:
         # An imported run carries the start time from its source, which evalproof cannot verify.
-        return PlanCheck(None, FIXED_UNKNOWN)
+        return PlanCheck(None, FIXED_UNKNOWN, scoring=scoring)
     started, frozen = _parse_time(run.info.started_at), _parse_time(plan.created_at)
     if started is None or frozen is None:
-        return PlanCheck(None, FIXED_UNKNOWN)
+        return PlanCheck(None, FIXED_UNKNOWN, scoring=scoring)
     if started >= frozen:
-        return PlanCheck(None, FIXED_YES)
+        return PlanCheck(None, FIXED_YES, scoring=scoring)
     if allow_late:
-        return PlanCheck(None, FIXED_LATE, LATE_NOTE)
+        return PlanCheck(None, FIXED_LATE, LATE_NOTE, scoring)
     return PlanCheck(
         f"{LATE_NOTE} (run {run.info.started_at}, plan {plan.created_at}): the rule was not fixed "
         "first; pass --allow-late-plan to gate anyway",
         FIXED_UNKNOWN,
+        scoring=scoring,
     )
 
 
@@ -289,8 +328,14 @@ def plan_lines(path: str | Path, plan: Plan, check: PlanCheck, imported: bool) -
             + (" (uncommitted changes)" if plan.git.dirty else "")
         )
     lines.append(f"- Rule fixed before the candidate ran: {check.fixed_first}")
+    lines.append(f"- Judge, scorers and seed as when the plan was frozen: {check.scoring}")
     if imported:
         lines.append("- The run time of an imported run cannot be checked")
+    if check.scoring == SCORING_UNKNOWN:
+        lines.append(
+            "- A run with no scoring hash (an imported run, or one made before evalproof 1.5) "
+            "cannot be checked against the plan's judge, scorers and seed"
+        )
     if check.late_note:
         lines.append(f"- ⚠️ {check.late_note}")
     return lines
@@ -302,10 +347,12 @@ def plan_json(path: str | Path, plan: Plan, check: PlanCheck) -> dict[str, Any]:
         "sha256": plan.sha256,
         "created_at": plan.created_at,
         "seed": plan.seed,
+        "scoring_hash": plan.scoring_hash,
         "note": plan.note,
         "git_commit": plan.git.commit if plan.git else None,
         "git_dirty": plan.git.dirty if plan.git else None,
         "rule_fixed_before_candidate": check.fixed_first,
+        "scoring_as_frozen": check.scoring,
     }
     if check.late_note:
         out["late_note"] = check.late_note
@@ -320,7 +367,8 @@ def plan_text(path: str | Path, plan: Plan) -> str:
         f"plan {path}",
         f"  sha256        {plan.sha256} (matches the file)",
         f"  created_at    {plan.created_at} (evalproof {plan.evalproof_version})",
-        f"  suite         {plan.suite} (hash {plan.suite_hash})",
+        f"  suite         {plan.suite}",
+        f"  scoring hash  {plan.scoring_hash} (judge, scorers and seed)",
         f"  dataset       {plan.dataset_path} (hash {plan.dataset_hash}, {len(plan.cases)} cases)",
         f"  seed          {plan.seed}",
         f"  gate sha256   {plan.gate_sha256}",

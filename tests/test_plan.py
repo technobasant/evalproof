@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 import shutil
 import subprocess
+import sys
+from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
@@ -13,7 +15,7 @@ from evalproof.cli import main
 from evalproof.gate import EXIT_CANNOT_GATE, EXIT_PASS
 from evalproof.importers._common import imported_case_hash
 from evalproof.plan import Plan, PlanError, freeze_plan, load_plan, write_plan
-from evalproof.runner import save_run
+from evalproof.runner import load_run, save_run
 from tests.conftest import make_run
 
 EARLIER = "2000-01-01T00:00:00+00:00"
@@ -42,6 +44,9 @@ def _freeze(tmp_path: Path, *extra: str) -> Path:
     return plan
 
 
+AS_PLANNED = "as the plan froze it"
+
+
 def _runs(
     tmp_path: Path,
     plan: Plan,
@@ -50,7 +55,11 @@ def _runs(
     drop: str | None = None,
     change: str | None = None,
     imported: bool = False,
+    base_scoring: str | None = AS_PLANNED,
+    cand_scoring: str | None = AS_PLANNED,
 ) -> tuple[str, str]:
+    """A baseline and a candidate run on the plan's cases. Each run's scoring hash is the plan's,
+    or the one given (None for a run made before 1.5); an imported run never has one."""
     ids = [c.id for c in plan.cases if c.id != drop]
     hashes = {c.id: (c.imported_hash if imported else c.content_hash) for c in plan.cases}
     if change:
@@ -59,8 +68,11 @@ def _runs(
     base = make_run(outcomes, system="base")
     cand = make_run(outcomes, system="cand", content_hashes=hashes, case_hashes=hashes)
     cand.info.started_at = started
+    base.info.scoring_hash = plan.scoring_hash if base_scoring == AS_PLANNED else base_scoring
+    cand.info.scoring_hash = plan.scoring_hash if cand_scoring == AS_PLANNED else cand_scoring
     if imported:
         cand.info.environment["imported_from"] = "other-tool"
+        cand.info.scoring_hash = None
     paths = (tmp_path / "b.json", tmp_path / "c.json")
     save_run(base, paths[0])
     save_run(cand, paths[1])
@@ -76,7 +88,7 @@ def test_freeze_records_the_rule_the_suite_and_the_cases(tmp_path: Path) -> None
     assert raw["note"] == "release 42"
     assert plan.gate["metric"] == "m" and len(plan.gate_sha256) == 64
     assert len(plan.cases) == N and plan.cases[0].id == "c-000"
-    assert plan.suite_hash and plan.dataset_hash and len(plan.sha256) == 64
+    assert plan.scoring_hash and plan.dataset_hash and len(plan.sha256) == 64
     assert raw["seed"] == 0 and plan.seed == 0  # compare's own default
 
 
@@ -147,8 +159,10 @@ def test_compare_with_the_plan_gates_and_names_the_plan(
     text = capsys.readouterr().out
     assert f"sha256 `{plan.sha256}`" in text and "release 42" in text
     assert "Rule fixed before the candidate ran: yes" in text
+    assert "Judge, scorers and seed as when the plan was frozen: yes" in text
     block = json.loads(out.read_text(encoding="utf-8"))["plan"]
     assert block["sha256"] == plan.sha256 and block["rule_fixed_before_candidate"] == "yes"
+    assert block["scoring_hash"] == plan.scoring_hash and block["scoring_as_frozen"] == "yes"
     assert "late_note" not in block
 
 
@@ -221,9 +235,83 @@ def test_an_imported_run_is_not_verifiable_but_still_matched_on_its_cases(
     text = capsys.readouterr().out
     assert "Rule fixed before the candidate ran: not verifiable" in text
     assert "run time of an imported run cannot be checked" in text
+    assert "Judge, scorers and seed as when the plan was frozen: not verifiable" in text
     base, cand = _runs(tmp_path, plan, imported=True, change="c-001")
     assert main(argv) == EXIT_CANNOT_GATE
     assert "with other content (`c-001`)" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("who", ["baseline", "candidate"])
+def test_a_run_scored_with_other_scorers_than_the_plan_froze_cannot_be_gated(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], who: str
+) -> None:
+    plan_path = _freeze(tmp_path)
+    plan = load_plan(plan_path)
+    other = {"base_scoring" if who == "baseline" else "cand_scoring": "0123456789abcdef"}
+    base, cand = _runs(tmp_path, plan, **other)
+    out = tmp_path / "out.json"
+    capsys.readouterr()
+    argv = ["compare", base, cand, "--plan", str(plan_path), "--gate", "--json", str(out)]
+    assert main(argv) == EXIT_CANNOT_GATE
+    text = capsys.readouterr().out
+    path = base if who == "baseline" else cand
+    assert "the judge, scorers or seed changed after the plan was frozen" in text
+    assert f"the {who} run `{path}` has scoring hash `0123456789abcdef`" in text
+    assert f"the plan has `{plan.scoring_hash}`" in text
+    assert main([*argv, "--allow-late-plan"]) == EXIT_CANNOT_GATE  # a late plan is not this
+
+
+@pytest.fixture
+def _plan_app() -> Iterator[None]:
+    path = sys.path.copy()
+    try:
+        yield
+    finally:
+        sys.path[:] = path
+        sys.modules.pop("plan_app", None)  # the suite imported it from its own directory
+
+
+def test_a_candidate_on_another_system_with_the_same_scorers_is_gated(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], _plan_app: None
+) -> None:
+    """The release flow: freeze, then run the baseline and a candidate with ``--system``. Only the
+    system differs, so the suite hash does and the scoring hash does not."""
+    (tmp_path / "plan_app.py").write_text(
+        "def base(x, ctx):\n    return 'a'\n\ndef cand(x, ctx):\n    return 'a'\n", "utf-8"
+    )
+    data = tmp_path / "data.jsonl"
+    data.write_text(
+        "".join(json.dumps({"id": f"c-{i:03d}", "input": f"q{i}"}) + "\n" for i in range(N)),
+        encoding="utf-8",
+    )
+    suite = tmp_path / "suite.yaml"
+    suite.write_text(
+        "name: x\ndataset: data.jsonl\nsystem: {target: 'python:plan_app:base'}\n"
+        "scorers:\n  - {name: m, type: regex, params: {pattern: 'a'}}\n"
+        "gate: {metric: m, min_cases: 10}\n",
+        encoding="utf-8",
+    )
+    plan_path = tmp_path / "p.json"
+    assert main(["plan", "freeze", str(suite), "--out", str(plan_path)]) == 0
+    base, cand = str(tmp_path / "base.json"), str(tmp_path / "cand.json")
+    assert main(["run", str(suite), "--out", base, "--quiet", "--show", "0"]) == 0
+    cand_args = ["--system", "python:plan_app:cand", "--out", cand, "--quiet", "--show", "0"]
+    assert main(["run", str(suite), *cand_args]) == 0
+    runs = load_run(base), load_run(cand)
+    assert runs[0].info.system != runs[1].info.system
+    assert runs[0].info.suite_hash != runs[1].info.suite_hash
+    assert (
+        runs[0].info.scoring_hash == runs[1].info.scoring_hash == load_plan(plan_path).scoring_hash
+    )
+    capsys.readouterr()
+    assert main(["compare", base, cand, "--plan", str(plan_path), "--gate"]) == EXIT_PASS
+    assert "Judge, scorers and seed as when the plan was frozen: yes" in capsys.readouterr().out
+    # Another scorer in the suite is another scoring hash, and the plan refuses the run.
+    suite.write_text(suite.read_text("utf-8").replace("pattern: 'a'", "pattern: 'b'"), "utf-8")
+    other = str(tmp_path / "other.json")
+    assert main(["run", str(suite), "--out", other, "--quiet", "--show", "0"]) == 0
+    assert main(["compare", base, other, "--plan", str(plan_path), "--gate"]) == EXIT_CANNOT_GATE
+    assert "changed after the plan was frozen" in capsys.readouterr().out
 
 
 def test_the_plan_fixes_the_seed_and_covers_it_with_the_sha256(
@@ -364,6 +452,8 @@ def test_a_run_imported_from_a_table_is_matched_on_the_plans_cases_and_its_time_
     assert "run time of an imported run cannot be checked" in text
     block = json.loads(out.read_text(encoding="utf-8"))["plan"]
     assert block["rule_fixed_before_candidate"] == "not verifiable"
+    assert block["scoring_as_frozen"] == "not verifiable"
+    assert "imported run, or one made before evalproof 1.5" in text
     # The same table with one case's input edited is another case, found by its imported hash.
     edited = _table(tmp_path / "e.jsonl", "b", 24, changed="c-005")
     cand = _import_table(tmp_path, "edited", edited, "b")

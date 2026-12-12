@@ -208,6 +208,11 @@ class RunInfo(BaseModel):
     # so ``evalproof verify`` can tell whether a committed run matches the committed suite.
     # None in run files written before evalproof 0.5 and in imported runs.
     suite_hash: str | None = None
+    # Fingerprint of the judge, scorers and seed alone (``scoring_fingerprint``), without the
+    # system: runs of one suite with another ``--system`` or variant share it, so
+    # ``compare --plan`` can check that the baseline and the candidate were scored as the plan
+    # froze. None in run files written before evalproof 1.5 and in imported runs.
+    scoring_hash: str | None = None
     # The suite variant the run was made with (``evalproof run --variant``); None for a run of the
     # suite as written, and in run files written before evalproof 0.6.
     variant: str | None = None

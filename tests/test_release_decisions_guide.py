@@ -88,7 +88,15 @@ def test_a_prompt_change_that_gains_enough_passes(step: Step) -> None:
         'prompt v2 should gain at least 10 points"'
     )
     assert code == EXIT_PASS
-    listed(out, "froze the gate, 300 case(s) and the suite in plans/prompt.json")
+    listed(
+        out,
+        "froze the gate, 300 case(s) and the suite in plans/prompt.json",
+        "  suite         suite-prompt.yaml",
+        "  scoring hash  6f8e8d5c85f0090d (judge, scorers and seed)",
+        "  dataset       cases.jsonl (hash 00267ba2cf764f80, 300 cases)",
+        "  seed          0",
+        "  note          release 42: prompt v2 should gain at least 10 points",
+    )
     assert "min_gain=0.1, gain_rule=estimate" in out
     assert (
         step(
@@ -105,6 +113,7 @@ def test_a_prompt_change_that_gains_enough_passes(step: Step) -> None:
     listed(
         out,
         "- Rule fixed before the candidate ran: yes",
+        "- Judge, scorers and seed as when the plan was frozen: yes",
         "| **queue** | 75.0% | 86.3% | +11.3 pts [+7.0, +15.7] | exact McNemar | 0.0000 |",
         "| min_gain (estimate) | queue | ≥ +10.0 pts | +11.3 pts | "
         "one-sided exact McNemar p=0.0000 | ✅ pass |",
@@ -392,3 +401,32 @@ def test_the_fixtures_have_the_rates_the_guide_gives() -> None:
     }
     small = (EXAMPLE / "cases-small.jsonl").read_text(encoding="utf-8").splitlines()
     assert [json.loads(line)["id"] for line in small] == [c["id"] for c in cases[:40]]
+
+
+def test_a_run_scored_under_another_seed_is_refused_by_the_plan(step: Step, work: Path) -> None:
+    assert step(BASELINE)[0] == EXIT_PASS
+    assert step("evalproof plan freeze suite-prompt.yaml --out plans/prompt.json")[0] == EXIT_PASS
+    # the two shell lines the guide shows
+    seeded = 'echo "seed: 7" >> suite-seed.yaml'
+    assert "cp suite-prompt.yaml suite-seed.yaml" in GUIDE and seeded in GUIDE
+    shutil.copy("suite-prompt.yaml", "suite-seed.yaml")
+    with Path("suite-seed.yaml").open("a", encoding="utf-8") as handle:
+        handle.write("seed: 7\n")
+    run = (
+        "evalproof run suite-seed.yaml --system python:replay:prompt_v2 "
+        "--out runs/seed-7.json --quiet --show 0"
+    )
+    assert step(run)[0] == EXIT_PASS
+    compare = (
+        "evalproof compare runs/prompt-v1.json runs/seed-7.json --plan plans/prompt.json "
+        "--gate --show 0"
+    )
+    code, out = step(compare)
+    assert code == EXIT_CANNOT_GATE
+    listed(
+        out,
+        "- the judge, scorers or seed changed after the plan was frozen: the candidate run "
+        "`runs/seed-7.json` has scoring hash `3816f0a1797517d5`, the plan has `6f8e8d5c85f0090d`",
+    )
+    code, _ = step(compare, "--allow-late-plan")  # a late plan is not what is wrong
+    assert code == EXIT_CANNOT_GATE
