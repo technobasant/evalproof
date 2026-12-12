@@ -407,7 +407,10 @@ def test_max_loss_passes_when_the_lower_bound_is_above_minus_the_margin() -> Non
     assert f"lower bound {low:+.3f}" in check.message and "above −0.050" in check.message
     (rule,) = decision.rules
     assert rule.rule == "max_loss" and rule.gain_rule is None and rule.passed
-    assert rule.lower_bound == pytest.approx(low) and rule.cases_needed is not None
+    assert rule.lower_bound == pytest.approx(low)
+    assert rule.cases_needed is None  # only a failed max_loss carries it
+    assert "paired cases" not in check.message
+    assert json.loads(to_json(decision))["rules"][0]["cases_needed"] is None
     assert cmp.metrics["m"].delta == 0
 
 
@@ -433,6 +436,7 @@ def test_max_loss_fails_when_the_observed_loss_is_already_beyond_the_margin() ->
     assert check.outcome == "fail"
     assert "the observed loss is already beyond the margin" in check.message
     assert "too small" not in check.message
+    assert decision.rules[0].cases_needed is not None  # a failed rule carries the estimate
 
 
 def test_max_loss_zero_asks_for_a_lower_bound_above_zero() -> None:

@@ -67,7 +67,8 @@ class RuleResult:
     one-sided level of that bound) are set by ``max_loss`` and by ``min_gain`` with ``bound``;
     ``p_value`` (one-sided) and ``adjusted_p`` (Holm, when several are tested) by ``min_gain``
     with ``estimate``. ``cases_needed`` is ``max_loss``'s estimate of the paired cases that would
-    show non-inferiority if the true delta were 0, at 80% power."""
+    show non-inferiority if the true delta were 0, at 80% power; only a failed ``max_loss``
+    carries it."""
 
     check: str
     metric: str
@@ -381,7 +382,7 @@ def release_rules(
                 bound.method,
                 lower_bound=bound.lower,
                 confidence=bound.level,
-                cases_needed=needed,
+                cases_needed=None if passed else needed,
             )
         else:
             continue
