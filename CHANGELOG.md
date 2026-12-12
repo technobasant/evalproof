@@ -4,6 +4,11 @@ All notable changes are listed here. The project follows [Semantic Versioning](h
 
 ## [Unreleased]
 
+### Fixed
+
+- `evalproof plan freeze` names an existing plan file as you wrote its path, so the message is
+  the same on Windows as on Linux and macOS.
+
 ## [1.5.0] — 2026-12-12
 
 ### Added

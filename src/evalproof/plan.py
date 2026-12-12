@@ -178,7 +178,7 @@ def write_plan(plan: Plan, path: str | Path) -> None:
     can be replaced in place is not frozen."""
     target = Path(path)
     if target.exists():
-        raise PlanError(f"{target} already exists: a plan is frozen once; write a new file")
+        raise PlanError(f"{path} already exists: a plan is frozen once; write a new file")
     target.parent.mkdir(parents=True, exist_ok=True)
     text = json.dumps(plan.model_dump(mode="json", exclude_none=True), indent=2)
     target.write_text(text + "\n", encoding="utf-8", newline="\n")
