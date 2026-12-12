@@ -252,6 +252,11 @@ The gate fails only when a drop is both larger than `max_drop` and statistically
 | `min_gain` | number or object | none | the smallest improvement the candidate must show on each gated metric, as a fraction (`0.10` is 10 points); a number applies to every gated metric and an object maps scorer names to margins; `0` asks for plain superiority; not on a metric that also has `max_loss` |
 | `gain_rule` | string | `estimate` | how `min_gain` is shown: `estimate` (the observed delta reaches it and the improvement is significant, Holm-corrected) or `bound` (the lower confidence bound reaches it) |
 | `max_loss` | number or object | none | the largest loss the candidate may have, as a fraction (non-inferiority): the lower confidence bound of the delta must be above minus it, so a sample too small to show it fails; a number or an object, as for `min_gain`; not on a metric that also has `min_gain` |
+| `group_tag_prefix` | string | none | turn on per-group results: a case's group is the rest of its first tag that starts with this prefix (`segment:` turns `segment:enterprise` into `enterprise`); a case with no such tag is in the group `(none)`, and a case with two such tags is a data error (exit 2) that names it. The report shows a table per gated metric even when no group limit is set |
+| `max_group_drop` | number | none | the largest drop a group may have on a gated metric, as a fraction (`0.05` is 5 points); needs `group_tag_prefix` |
+| `max_group_drop_cases` | integer | none | the most cases a group may lose net (baseline passes minus candidate passes) on a pass/fail gated metric; needs `group_tag_prefix`. With both limits, either being over is enough |
+| `group_rule` | string | `significant` | when a group's drop over the limit fails the gate: `significant` (its Holm-adjusted p, over every gated group of every gated metric, is below `alpha`, as the metric check) or `estimate` (over the limit is enough) |
+| `min_group_cases` | integer | `10` | groups with fewer paired cases than this are reported and not gated, and stay out of the correction |
 
 `min_pass_rate` and `must_pass` are the absolute checks: they need no baseline, and `evalproof run --gate` applies just these. The [exit codes](exit-codes.md) say what each failure returns.
 
@@ -276,6 +281,7 @@ A variant is one way to run the same cases, scorers and gate with another model,
 * `concurrency` is at least 1, and `trials` is 1 to 100.
 * `gate.min_pass_rate` is between 0 and 1, and `gate.max_new_failures` is at least 0.
 * `gate.min_gain` and `gate.max_loss` are numbers of 0 or more, an object names only gated metrics, no metric has both, and `gate.alpha` is below 0.5 when either is set.
+* `gate.group_tag_prefix` is not empty, `gate.max_group_drop` is a number of 0 or more, `gate.max_group_drop_cases` is at least 0, `gate.min_group_cases` is at least 1, and a group limit needs `gate.group_tag_prefix`.
 * A variant's `system` override must produce a valid target.
 
 ## What the suite fingerprint covers

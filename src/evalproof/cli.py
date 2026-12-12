@@ -32,6 +32,7 @@ from evalproof.compare import (
 )
 from evalproof.config import (
     GAIN_RULES,
+    GROUP_RULES,
     MAX_TRIALS,
     ConfigError,
     GateConfig,
@@ -61,6 +62,7 @@ from evalproof.gate import (
     decide,
     refusal,
 )
+from evalproof.groups import GroupRow, Groups, assign_groups, group_rows
 from evalproof.hook import DEFAULT_RUN, DEFAULT_SUITE, install_hook, uninstall_hook
 from evalproof.importers import DATASET_FORMATS, EPOCHS, FORMATS, import_cases, import_run
 from evalproof.junit import gate_testsuite, run_testsuite, testsuites, write_junit
@@ -325,10 +327,31 @@ def _gate_config(args: argparse.Namespace) -> GateConfig | None:
             "min_gain": args.min_gain,
             "gain_rule": args.gain_rule,
             "max_loss": args.max_loss,
+            "group_tag_prefix": args.group_tag_prefix,
+            "max_group_drop": args.max_group_drop,
+            "max_group_drop_cases": args.max_group_drop_cases,
+            "group_rule": args.group_rule,
+            "min_group_cases": args.min_group_cases,
         }.items()
         if v is not None
     }
     if base is None and "metric" not in overrides:
+        # The 1.5 options have no gate to attach to: say so rather than ignore them.
+        new_flags = {
+            "min_gain": "--min-gain",
+            "gain_rule": "--gain-rule",
+            "max_loss": "--max-loss",
+            "group_tag_prefix": "--group-tag-prefix",
+            "max_group_drop": "--max-group-drop",
+            "max_group_drop_cases": "--max-group-drop-cases",
+            "group_rule": "--group-rule",
+            "min_group_cases": "--min-group-cases",
+        }
+        given = [flag for key, flag in new_flags.items() if key in overrides]
+        if given:
+            raise ConfigError(
+                f"{', '.join(given)} need a gate: pass --suite with a gate block, or --metric"
+            )
         return None
     # Validate the merged config: model_copy would skip the check that a metric is named,
     # and an empty --metric (an unset variable in CI) would then gate nothing and pass.
@@ -419,6 +442,20 @@ def _compare_matrix(
             if gate.min_gains and gate.gain_rule == "estimate"
             else None
         )
+        # Groups are corrected over every gated group of every gated metric of every candidate.
+        assigned: dict[int, Groups] = {}
+        group_adjusted: dict[int, dict[tuple[str, str], float]] = {}
+        if gate.group_tag_prefix is not None:
+            group_family: list[tuple[int, GroupRow]] = []
+            for i, entry in enumerate(entries):
+                if entry.comparison is None or entry.run is None:
+                    continue
+                assigned[i] = assign_groups(baseline, entry.run, gate.group_tag_prefix)
+                rows = group_rows(entry.comparison.metrics, gate, assigned[i], seed=args.seed)
+                group_family.extend((i, r) for r in rows if r.gated)
+            group_p = holm([r.p_value for _, r in group_family])
+            for (i, r), p_adj in zip(group_family, group_p, strict=True):
+                group_adjusted.setdefault(i, {})[(r.metric, r.group)] = p_adj
         for i, entry in enumerate(entries):
             if entry.comparison is None:
                 continue
@@ -436,6 +473,8 @@ def _compare_matrix(
                 adjusted_gain=mine_gain,
                 candidates=len(entries),
                 seed=args.seed,
+                groups=assigned.get(i),
+                adjusted_group=group_adjusted.get(i, {}) if i in assigned else None,
             )
     _emit(
         matrix_markdown(run_label(baseline), entries, gate, show=args.show, baseline=baseline),
@@ -1104,6 +1143,36 @@ def build_parser() -> argparse.ArgumentParser:
         help="the largest loss the candidate may have on each gated metric, as a fraction "
         "(non-inferiority): the lower confidence bound of the delta must be above minus it. "
         "Not with --min-gain",
+    )
+    c.add_argument(
+        "--group-tag-prefix",
+        metavar="PREFIX",
+        help="report the result per group: a case's group is its first tag that starts with "
+        "PREFIX, with the prefix removed (segment: turns segment:enterprise into enterprise); "
+        "a case with no such tag is in the group (none)",
+    )
+    c.add_argument(
+        "--max-group-drop",
+        type=float,
+        help="the largest drop a group may have on a gated metric, as a fraction; needs "
+        "--group-tag-prefix",
+    )
+    c.add_argument(
+        "--max-group-drop-cases",
+        type=int,
+        help="the most cases a group may lose net (baseline passes minus candidate passes) on a "
+        "pass/fail gated metric; needs --group-tag-prefix",
+    )
+    c.add_argument(
+        "--group-rule",
+        choices=GROUP_RULES,
+        help="when a group's drop fails the gate: significant (the drop is over the limit and "
+        "its Holm-adjusted p is below alpha, default) or estimate (over the limit is enough)",
+    )
+    c.add_argument(
+        "--min-group-cases",
+        type=int,
+        help="groups with fewer paired cases than this are reported and not gated (default 10)",
     )
     c.add_argument(
         "--allow-judge-change",

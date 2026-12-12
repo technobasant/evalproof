@@ -27,6 +27,14 @@ from dataclasses import dataclass, field
 
 from evalproof.compare import Comparison, dataset_change_note
 from evalproof.config import GateConfig
+from evalproof.groups import (
+    NO_GROUP,
+    GroupRow,
+    Groups,
+    assign_groups,
+    cases_text,
+    group_rows,
+)
 from evalproof.models import Run
 from evalproof.power import Power, estimate_power
 from evalproof.rules import cases_for_non_inferiority, gain_p_value, lower_bound
@@ -92,6 +100,9 @@ class GateDecision:
     checks: list[GateCheck] = field(default_factory=list)
     # What each release rule measured; empty (and left out of the JSON) when the gate sets none.
     rules: list[RuleResult] = field(default_factory=list)
+    # Each group's result on each gated metric, when the gate sets ``group_tag_prefix``; empty (and
+    # left out of the JSON) otherwise.
+    groups: list[GroupRow] = field(default_factory=list)
 
 
 def refusal(message: str, name: str = "comparison") -> GateDecision:
@@ -378,6 +389,106 @@ def release_rules(
     return out
 
 
+def group_checks(
+    cmp: Comparison,
+    gate: GateConfig,
+    groups: Groups,
+    *,
+    adjusted_group: dict[tuple[str, str], float] | None,
+    seed: int,
+) -> tuple[list[GateCheck], list[GroupRow], list[str]]:
+    """The per-group results and, when the gate limits a group's drop, a check for each group of
+    each gated metric that has enough paired cases: ``(checks, rows, warnings)``.
+
+    A group is over the limit when its drop is beyond ``max_group_drop`` or its net cases lost are
+    beyond ``max_group_drop_cases`` (either one). ``group_rule: significant`` fails it only when
+    its Holm-adjusted p is below ``alpha``, the family being every gated group of every gated
+    metric (``adjusted_group`` carries a matrix comparison's, which spans its candidates too);
+    ``estimate`` fails it for the size of the drop alone. Groups with fewer than
+    ``min_group_cases`` paired cases are rows with no verdict and no place in the family."""
+    rows = group_rows(cmp.metrics, gate, groups, seed=seed)
+    order = {name: i for i, name in enumerate(gate.gated)}
+    rows.sort(key=lambda r: (order[r.metric], r.delta, r.group))
+    checks: list[GateCheck] = []
+    warnings: list[str] = []
+    if groups.tagged == 0:
+        warnings.append(
+            f"no case carries a tag that starts with {gate.group_tag_prefix!r}, so every case is "
+            f"in the group {NO_GROUP}"
+        )
+    if groups.moved:
+        warnings.append(
+            f"{len(groups.moved)} paired case(s) are in another group in the baseline run; the "
+            f"candidate's tags are used: {_ids(groups.moved)}"
+        )
+
+    family = [r for r in rows if r.gated]
+    if adjusted_group is not None:
+        for r in family:
+            r.adjusted_p = adjusted_group[(r.metric, r.group)]
+    else:
+        for r, p_adj in zip(family, holm([r.p_value for r in family]), strict=True):
+            r.adjusted_p = p_adj
+    many = len(family) > 1 or adjusted_group is not None
+    if not gate.has_group_limits:
+        return checks, rows, warnings
+
+    drop, cases = gate.max_group_drop, gate.max_group_drop_cases
+    limit = " or ".join(
+        part
+        for part in (
+            f"{drop:.3f}" if drop is not None else "",
+            f"{cases} case(s)" if cases is not None else "",
+        )
+        if part
+    )
+    if cases is not None:
+        warnings.extend(
+            f"max_group_drop_cases counts pass/fail cases, and {name!r} is continuous, so it was "
+            "not checked on it"
+            for name in gate.gated
+            if name in cmp.metrics and cmp.metrics[name].kind == "continuous"
+        )
+    for r in rows:
+        if not r.gated:
+            r.status = "not gated"
+            continue
+        over = (drop is not None and -r.delta > drop + 1e-9) or (
+            cases is not None and r.net_cases is not None and -r.net_cases > cases + 1e-9
+        )
+        r.over_limit = over
+        adj = r.adjusted_p if r.adjusted_p is not None else r.p_value
+        p_text = f"{r.test} p={r.p_value:.4f}"
+        if many:
+            p_text += f", Holm-adjusted p={adj:.4f}"
+        net = f", {cases_text(r.net_cases)} case(s)" if r.net_cases is not None else ""
+        head = (
+            f"{r.metric} in group {r.group!r}: {r.baseline:.3f} → {r.candidate:.3f} "
+            f"(Δ {r.delta:+.3f}{net}, n={r.n_paired}, {p_text})"
+        )
+        name = f"group: {r.metric} / {r.group}"
+        if over and gate.group_rule == "estimate":
+            r.status = "fail"
+            text = f"{head} — a drop beyond {limit} (group_rule estimate: the drop alone decides)"
+        elif over and adj < gate.alpha:
+            r.status = "fail"
+            text = f"{head} — a drop beyond {limit} at α={gate.alpha}"
+        elif over:
+            r.status = "pass"
+            text = f"{head}; beyond {limit}, but not significant at α={gate.alpha}"
+            warnings.append(
+                f"{r.metric} in group {r.group!r} dropped {r.delta:+.3f}, beyond the {limit} "
+                f"limit, but Holm-adjusted p={adj:.3f} ≥ α={gate.alpha}: not distinguishable from "
+                f"noise at n={r.n_paired}. Add cases to the group before trusting either "
+                "direction."
+            )
+        else:
+            r.status = "pass"
+            text = f"{head}; within the group limit of {limit}"
+        checks.append(GateCheck(name, "fail" if r.status == "fail" else "pass", text))
+    return checks, rows, warnings
+
+
 def decide(
     cmp: Comparison,
     gate: GateConfig,
@@ -387,6 +498,8 @@ def decide(
     adjusted_gain: dict[str, float] | None = None,
     candidates: int = 1,
     seed: int = 0,
+    groups: Groups | None = None,
+    adjusted_group: dict[tuple[str, str], float] | None = None,
 ) -> GateDecision:
     """Decide the gate. ``candidate`` is the candidate run; the absolute checks
     (``min_pass_rate``, ``must_pass``) need its scores, so a gate that sets one cannot be
@@ -396,7 +509,11 @@ def decide(
     set at once: it passes the Holm-adjusted p per gated metric as ``adjusted`` and the number of
     ``candidates``, which the power estimate divides alpha by as well. ``adjusted_gain`` is the
     same for the one-sided p-values of ``min_gain`` (``gain_rule: estimate``), and ``seed`` is the
-    comparison's, for the bootstrap interval of a continuous metric under a release rule."""
+    comparison's, for the bootstrap interval of a continuous metric under a release rule.
+
+    A gate with ``group_tag_prefix`` also reads each case's group: ``groups`` is the assignment
+    (made from the candidate's tags when left out), and ``adjusted_group`` the Holm-adjusted p per
+    (metric, group) across a matrix comparison's candidates."""
     reasons: list[str] = []
     warnings: list[str] = []
     checks: list[GateCheck] = []
@@ -451,7 +568,16 @@ def decide(
                 "min_pass_rate and must_pass need the candidate run, which was not given",
             )
         )
-    elif candidate is not None:
+    if gate.group_tag_prefix is not None and candidate is None and groups is None:
+        refused.append(
+            GateCheck(
+                "candidate_run",
+                "error",
+                "group_tag_prefix needs the candidate run, which was not given: a case's group "
+                "is read from its tags",
+            )
+        )
+    if candidate is not None:
         refused.extend(
             GateCheck(f"min_pass_rate: {name}", "error", text)
             for name, text in continuous_floor_problems(candidate, gate).items()
@@ -576,6 +702,18 @@ def decide(
             record(check)
             rules.append(result)
 
+    group_rows_out: list[GroupRow] = []
+    if gate.group_tag_prefix is not None:
+        if groups is None and candidate is not None:
+            groups = assign_groups(None, candidate, gate.group_tag_prefix)
+        if groups is not None:
+            group_found, group_rows_out, group_notes = group_checks(
+                cmp, gate, groups, adjusted_group=adjusted_group, seed=seed
+            )
+            for check in group_found:
+                record(check)
+            warnings.extend(group_notes)
+
     if gate.max_new_failures is not None:
         for name in names:
             mc = cmp.metrics[name]
@@ -657,4 +795,5 @@ def decide(
         power,
         checks,
         rules,
+        group_rows_out,
     )

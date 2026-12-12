@@ -180,6 +180,7 @@ class CalibrationConfig(BaseModel):
 
 
 GAIN_RULES = ("estimate", "bound")
+GROUP_RULES = ("significant", "estimate")
 
 
 class GateConfig(BaseModel):
@@ -226,6 +227,17 @@ class GateConfig(BaseModel):
     min_gain: float | dict[str, float] | None = None
     gain_rule: Literal["estimate", "bound"] = "estimate"
     max_loss: float | dict[str, float] | None = None
+    # Per-group results. A case's group is the rest of its first tag that starts with
+    # ``group_tag_prefix`` (no such tag: the group ``(none)``). ``max_group_drop`` (a fraction)
+    # and ``max_group_drop_cases`` (net cases lost) are the largest drop a group may have;
+    # ``group_rule`` says whether a drop over the limit also has to be significant (``significant``,
+    # Holm over every group and gated metric) or is enough on its own (``estimate``). Groups with
+    # fewer than ``min_group_cases`` paired cases are reported and not gated.
+    group_tag_prefix: str | None = None
+    max_group_drop: float | None = None
+    max_group_drop_cases: int | None = None
+    group_rule: Literal["significant", "estimate"] = "significant"
+    min_group_cases: int = 10
 
     @model_validator(mode="after")
     def _check_absolute(self) -> GateConfig:
@@ -267,6 +279,32 @@ class GateConfig(BaseModel):
                 f"alpha must be between 0 and 0.5 with min_gain or max_loss, got {self.alpha}"
             )
         return self
+
+    @model_validator(mode="after")
+    def _check_groups(self) -> GateConfig:
+        if self.group_tag_prefix is not None and not self.group_tag_prefix:
+            raise ValueError("group_tag_prefix must not be empty: it would match every tag")
+        if self.max_group_drop is not None and not (
+            math.isfinite(self.max_group_drop) and self.max_group_drop >= 0.0
+        ):
+            raise ValueError(
+                f"max_group_drop must be a fraction of 0 or more, got {self.max_group_drop}"
+            )
+        if self.max_group_drop_cases is not None and self.max_group_drop_cases < 0:
+            raise ValueError("max_group_drop_cases must be >= 0")
+        if self.min_group_cases < 1:
+            raise ValueError("min_group_cases must be >= 1")
+        if self.has_group_limits and self.group_tag_prefix is None:
+            raise ValueError(
+                "max_group_drop and max_group_drop_cases need group_tag_prefix: "
+                "a group is read from the tags that start with it"
+            )
+        return self
+
+    @property
+    def has_group_limits(self) -> bool:
+        """True when the gate limits the drop of a group."""
+        return self.max_group_drop is not None or self.max_group_drop_cases is not None
 
     @property
     def min_gains(self) -> dict[str, float]:

@@ -13,6 +13,7 @@ from evalproof.calibration import CalibrationReport, Estimate
 from evalproof.compare import Comparison, MetricComparison, dataset_change_note
 from evalproof.config import GateConfig
 from evalproof.gate import EXIT_CANNOT_GATE, GateDecision, RuleResult
+from evalproof.groups import GroupRow, cases_text
 from evalproof.models import CaseResult, Run
 from evalproof.stats import percentile, wilson
 from evalproof.trials import (
@@ -97,6 +98,49 @@ def _rules_table(cmp: Comparison, rules: list[RuleResult]) -> list[str]:
             f"{verdict} |"
         )
     return lines
+
+
+def _groups_tables(cmp: Comparison, rows: list[GroupRow]) -> list[str]:
+    """Per gated metric, a row per group, worst delta first: the paired cases, both rates, the
+    change in points and in cases, the test's p, Holm's adjusted p and the verdict."""
+    lines: list[str] = []
+    for name in dict.fromkeys(r.metric for r in rows):
+        mc = cmp.metrics[name]
+        mine = sorted((r for r in rows if r.metric == name), key=lambda r: (r.delta, r.group))
+        lines += [
+            "",
+            f"Groups on **{name}**, worst first:",
+            "",
+            "| Group | Paired cases | Baseline | Candidate | Δ | Cases | p | Holm-adjusted p | "
+            "Verdict |",
+            "|---|---:|---:|---:|---:|---:|---:|---:|---|",
+        ]
+        for r in mine:
+            delta = _amount(mc, r.delta)
+            cases = "—" if r.net_cases is None else cases_text(r.net_cases)
+            adjusted = "—" if r.adjusted_p is None else f"{r.adjusted_p:.4f}"
+            lines.append(
+                f"| {r.group} | {r.n_paired} | {_rate_or_mean(mc, r.baseline)} | "
+                f"{_rate_or_mean(mc, r.candidate)} | {delta} | {cases} | {r.p_value:.4f} | "
+                f"{adjusted} | {_group_verdict(r)} |"
+            )
+        skipped = [r for r in mine if r.status == "not gated"]
+        if skipped:
+            lines += [
+                "",
+                f"Not gated ({skipped[0].note}): {', '.join(r.group for r in skipped)}",
+            ]
+    return lines
+
+
+def _group_verdict(r: GroupRow) -> str:
+    if r.status == "fail":
+        return "❌ fail"
+    if r.status == "pass":
+        return "⚠️ over the limit, not significant" if r.over_limit else "✅ pass"
+    if r.status == "not gated":
+        return "not gated"
+    return "—"
 
 
 def _examples(
@@ -202,6 +246,8 @@ def comparison_markdown(
         lines.append(row)
     if decision is not None and decision.rules:
         lines += ["", *_rules_table(cmp, decision.rules)]
+    if decision is not None and decision.groups:
+        lines += _groups_tables(cmp, decision.groups)
     if decision is not None:
         for name, power in decision.power.items():
             lines += ["", f"Power on **{name}**: {power.note}"]
@@ -560,7 +606,7 @@ def calibration_markdown(rep: CalibrationReport) -> str:
 # A field a dataclass keeps for the code that works on it and does not write out.
 _NOT_IN_JSON = frozenset({"case_values"})
 # A field written only once it has something in it, so a feature that is not used adds nothing.
-_OMIT_WHEN_EMPTY = frozenset({"rules"})
+_OMIT_WHEN_EMPTY = frozenset({"rules", "groups"})
 
 
 def _json_fields(items: list[tuple[str, Any]]) -> dict[str, Any]:

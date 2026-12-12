@@ -213,6 +213,11 @@ def gate_testsuite(
         "gate.min_gain": gate.min_gain,
         "gate.gain_rule": gate.gain_rule if gate.min_gain is not None else None,
         "gate.max_loss": gate.max_loss,
+        "gate.group_tag_prefix": gate.group_tag_prefix,
+        "gate.max_group_drop": gate.max_group_drop,
+        "gate.max_group_drop_cases": gate.max_group_drop_cases,
+        "gate.group_rule": gate.group_rule if gate.group_tag_prefix is not None else None,
+        "gate.min_group_cases": gate.min_group_cases if gate.group_tag_prefix is not None else None,
         "gate.allow_judge_change": "true" if gate.allow_judge_change else None,
     }
     for i, (label, run, _decision) in enumerate(candidates, start=1):

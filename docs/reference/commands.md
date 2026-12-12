@@ -195,6 +195,11 @@ evalproof compare BASELINE CANDIDATE [CANDIDATE ...] [options]
 | `--min-gain` | float | none | the smallest improvement the candidate must show on each gated metric, as a fraction (0.10 is 10 points); 0 asks for plain superiority. Not with `--max-loss` |
 | `--gain-rule` | one of `estimate`, `bound` | none | how `--min-gain` is shown: estimate (the observed delta reaches it and the improvement is significant, default) or bound (the lower confidence bound reaches it); overrides `gate.gain_rule` |
 | `--max-loss` | float | none | the largest loss the candidate may have on each gated metric, as a fraction (non-inferiority): the lower confidence bound of the delta must be above minus it. Not with `--min-gain` |
+| `--group-tag-prefix` | string | none | report the result per group: a case's group is its first tag that starts with the prefix, with the prefix removed; a case with no such tag is in the group `(none)`; overrides `gate.group_tag_prefix` |
+| `--max-group-drop` | float | none | the largest drop a group may have on a gated metric, as a fraction; needs `--group-tag-prefix` |
+| `--max-group-drop-cases` | int | none | the most cases a group may lose net (baseline passes minus candidate passes) on a pass/fail gated metric; needs `--group-tag-prefix` |
+| `--group-rule` | one of `significant`, `estimate` | none | when a group's drop fails the gate: significant (the drop is over the limit and its Holm-adjusted p is below alpha, default) or estimate (over the limit is enough); overrides `gate.group_rule` |
+| `--min-group-cases` | int | none | groups with fewer paired cases than this are reported and not gated (default 10); overrides `gate.min_group_cases` |
 | `--allow-judge-change` | flag | off | gate even if the judge (target, CLI, isolation or resolved model) differs between the runs; it is refused otherwise. A new CLI version alone only warns |
 | `--gate` | flag | off | exit non-zero when the gate fails |
 | `--show` | int | `5` | show both outputs for up to N regressed cases of the gated metrics (default 5; 0 hides them) |
