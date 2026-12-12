@@ -36,8 +36,8 @@ evalproof prints `evalproof: error: <message>` to stderr and exits 2. The causes
 * `evalproof run --cache-only` (or `pairwise --cache-only`) reaching a model call that is not in the cache: the message names the case, and no model was called;
 * a run file written by a newer evalproof (its `format_version` is higher than this evalproof reads): the message names the file and says to upgrade ([Run file format](run-file.md#file-format-version));
 * an unknown `--metric`, `--variant` or `--require` dimension;
-* a gate with `min_gain` and `max_loss` on the same metric, with `max_group_drop` or `max_group_drop_cases` and no `group_tag_prefix`, or a case with two tags that start with the group prefix;
-* `evalproof plan freeze` to a file that exists, on a suite with no gate, or `compare --plan` with a file that is not a plan or was edited since it was written, with more than one candidate, with a gate flag such as `--min-gain`, or with a `--suite` whose gate differs from the plan's; `--allow-late-plan` without `--plan`;
+* a gate with `min_gain` and `max_loss` on the same metric, with `gain_rule` and no `min_gain`, with `max_group_drop` or `max_group_drop_cases` and no `group_tag_prefix`, or a case with two tags that start with the group prefix in either run; and a 1.5 gate flag (`--min-gain`, `--max-loss` and the others) with no gate to attach it to;
+* `evalproof plan freeze` to a file that exists, on a suite with no gate, or `compare --plan` with a file that is not a plan, has a key a plan does not have, or was edited since it was written, with more than one candidate, with a gate flag such as `--min-gain` or with `--seed`, or with a `--suite` whose gate differs from the plan's; `--allow-late-plan` without `--plan`;
 * `evalproof run` where every case errored, with the first error in the message;
 * `evalproof compare` without `--gate` on two runs that cannot be compared.
 

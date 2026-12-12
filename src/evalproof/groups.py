@@ -1,10 +1,10 @@
 """Per-group results: how the candidate did on each slice of the cases (a segment, a language, a
 customer tier), read from the case tags.
 
-A case's group is the rest of its first tag that starts with ``group_tag_prefix`` (``segment:``
-turns ``segment:enterprise`` into ``enterprise``). A case with no such tag is in the group
-``(none)``. A case with two such tags has no single group, which is a data error the caller turns
-into a usage error that names the case.
+A case's group is its tag that starts with ``group_tag_prefix``, with the prefix removed
+(``segment:`` turns ``segment:enterprise`` into ``enterprise``). A case with no such tag is in
+the group ``(none)``. A case with two such tags has no single group, which is a data error the
+caller turns into a usage error that names the case.
 
 The numbers come from the same paired values the comparison tested (``case_values``), so a
 group's baseline and candidate rates are the comparison's own, cut by group. The test per group

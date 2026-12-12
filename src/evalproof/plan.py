@@ -260,7 +260,7 @@ def check_candidate(plan: Plan, run: Run, *, allow_late: bool = False) -> PlanCh
             f"the candidate's cases are not the plan's cases: {'; '.join(parts)}", FIXED_UNKNOWN
         )
     if imported:
-        # An imported run's started_at is the day it was imported, not the day it ran.
+        # An imported run carries the start time from its source, which evalproof cannot verify.
         return PlanCheck(None, FIXED_UNKNOWN)
     started, frozen = _parse_time(run.info.started_at), _parse_time(plan.created_at)
     if started is None or frozen is None:

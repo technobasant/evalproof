@@ -73,10 +73,10 @@ One entry for each group of each gated metric, worst first within a metric.
 | `candidate` | number | the candidate's score in the group |
 | `delta` | number | candidate minus baseline |
 | `net_cases` | number or null | the candidate's passes minus the baseline's; null for a continuous metric |
-| `p_value` | number | the p-value of the group's change |
-| `test` | string | the test that gave it |
+| `p_value` | number | the two-sided p-value of the group's change |
+| `test` | string | the test that gave it: exact McNemar for a pass/fail metric, the paired bootstrap for a continuous one |
 | `gated` | boolean | whether the group is in the gate's family: it has at least `min_group_cases` paired cases |
-| `adjusted_p` | number or null | the Holm-adjusted p-value over the gated groups |
+| `adjusted_p` | number or null | the Holm-adjusted p-value over every gated group, those that improved included |
 | `status` | string | `pass`, `fail`, `not gated` (too few cases, said in `note`) or `reported` (the gate sets no group limit) |
 | `over_limit` | boolean | the drop is beyond `max_group_drop` or `max_group_drop_cases`; under `group_rule: significant` it fails only when significant |
 | `note` | string | why a group is not gated, or empty |
@@ -91,7 +91,7 @@ Present with `--plan`. It says which plan fixed the rule and whether it was fixe
 | `sha256` | string | the plan's hash |
 | `created_at` | string | when it was frozen, UTC, to the second |
 | `seed` | integer | the seed of the bootstrap and sign-flip draws, fixed by the plan; `--seed` is refused with `--plan` |
-| `note` | string | the note given to `plan freeze` |
+| `note` | string or null | the note given to `plan freeze`, or null when none was given |
 | `git_commit` | string or null | the commit when the plan was frozen in a git repository |
 | `git_dirty` | boolean or null | whether the tree had uncommitted changes |
 | `rule_fixed_before_candidate` | string | `yes`, `no (allowed late)` or `not verifiable` |

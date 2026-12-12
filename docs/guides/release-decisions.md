@@ -64,6 +64,8 @@ gate:
   min_gain: 0.10
 ```
 
+`min_gain` and `max_loss` assume that a higher value of the metric is better, as it is for a pass rate or a score. Latency and cost are not read this way: they stay budgets, set with `max_p95_ms` and `max_cost`.
+
 Freeze the rule first. `plan freeze` writes the gate, the seed of the comparison, the 300 case ids with their content hashes, the suite and dataset hashes and the time into one file:
 
 ```bash title="Terminal"
@@ -296,7 +298,7 @@ Regressed on **queue** (16): `t010`, `t037`, `t038`, `t041`, `t090`, `t160`, `t1
 Improved on **queue**: 38 case(s)
 ```
 
-Overall the candidate gained 7.3 points. The `free` segment lost 15 points, nine cases net, and the gate fails it. The default `group_rule: significant` fails a group only when its drop is beyond the limit and its p-value is below `alpha` after Holm's correction over every group the gate checks, so a segment is not failed on noise and looking at more segments does not raise the chance of a false failure. A segment with fewer than `min_group_cases` paired cases (10 by default) is reported and never gated.
+Overall the candidate gained 7.3 points. The `free` segment lost 15 points, nine cases net, and the gate fails it. The default `group_rule: significant` fails a group only when its drop is beyond the limit and its p-value is below `alpha` after Holm's correction over every group the gate checks, so a segment is not failed on noise and looking at more segments does not raise the chance of a false failure. The p-value of a group is two-sided: exact McNemar for a pass/fail metric, the paired bootstrap for a continuous one. The Holm family is every gated group, the ones that improved as well as the ones that dropped. A segment with fewer than `min_group_cases` paired cases (10 by default) is reported and never gated.
 
 The gate you had before does not see this:
 

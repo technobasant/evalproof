@@ -227,9 +227,10 @@ class GateConfig(BaseModel):
     min_gain: float | dict[str, float] | None = None
     gain_rule: Literal["estimate", "bound"] = "estimate"
     max_loss: float | dict[str, float] | None = None
-    # Per-group results. A case's group is the rest of its first tag that starts with
-    # ``group_tag_prefix`` (no such tag: the group ``(none)``). ``max_group_drop`` (a fraction)
-    # and ``max_group_drop_cases`` (net cases lost) are the largest drop a group may have;
+    # Per-group results. A case's group is its tag that starts with ``group_tag_prefix``,
+    # with the prefix removed (no such tag: the group ``(none)``; two such tags: an error).
+    # ``max_group_drop`` (a fraction) and ``max_group_drop_cases`` (net cases lost) are the
+    # largest drop a group may have;
     # ``group_rule`` says whether a drop over the limit also has to be significant (``significant``,
     # Holm over every group and gated metric) or is enough on its own (``estimate``). Groups with
     # fewer than ``min_group_cases`` paired cases are reported and not gated.

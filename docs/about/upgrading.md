@@ -17,6 +17,16 @@ Since 1.0 the public surface changes incompatibly only in a major release, after
 
 Steps 2 and 3 matter most when you move from 0.4 or earlier, because older run files lack the hashes that `compare` and `verify` read.
 
+## 1.5
+
+Nothing is removed or renamed, and a suite, dataset or run file that worked under 1.4 works under 1.5. Run files are unchanged and `format_version` stays the same.
+
+**Added, with nothing to change:** release rules in the gate (`min_gain` with `gain_rule`, and `max_loss`), a result and limits per group (`group_tag_prefix`, `max_group_drop`, `max_group_drop_cases`, `group_rule`, `min_group_cases`), and `evalproof plan freeze | show` with `compare --plan`, which fixes the rule and the seed before the candidate runs ([Release decisions](../guides/release-decisions.md)). `compare --json` gains `rules`, `groups` and `plan` blocks only when the gate uses them.
+
+**One change in output:** `gate.n_boot` is now honoured. Before 1.5 it was read from the suite and never passed on, so every bootstrap interval used 5000 resamples. A suite that sets `n_boot` to another value gets different intervals and, on a continuous metric, different p-values. A suite that leaves it at 5000 sees no change.
+
+**One new refusal:** the 1.5 flags (`--min-gain`, `--gain-rule`, `--max-loss`, `--group-tag-prefix`, `--max-group-drop`, `--max-group-drop-cases`, `--group-rule`, `--min-group-cases`) need a gate. Given with no `--suite` that has a gate block and no `--metric`, they exit 2 and say so, rather than being ignored. `gain_rule` needs `min_gain`, in a suite or as a flag. No command that ran under 1.4 uses these flags, so none is affected.
+
 ## 1.4
 
 Nothing is removed or renamed, and a suite, dataset or run file that worked under 1.3 works under 1.4.
